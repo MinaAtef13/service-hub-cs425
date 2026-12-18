@@ -1,0 +1,1 @@
+import './styles.css'; import Link from 'next/link'; export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body><header><Link href="/">ServiceHub</Link><nav><Link href="/csr">CSR</Link><Link href="/ssr">SSR</Link><Link href="/isr">ISR</Link></nav></header><main>{children}</main></body></html>}

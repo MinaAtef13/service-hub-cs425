@@ -1,0 +1,17 @@
+services:
+  auth-mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: ["auth-data:/data/db"]
+  tasks-mongo:
+    image: mongo:7
+    ports: ["27018:27017"]
+    volumes: ["tasks-data:/data/db"]
+  notifications-mongo:
+    image: mongo:7
+    ports: ["27019:27017"]
+    volumes: ["notifications-data:/data/db"]
+volumes:
+  auth-data:
+  tasks-data:
+  notifications-data:

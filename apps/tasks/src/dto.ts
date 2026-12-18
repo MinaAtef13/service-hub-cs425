@@ -1,0 +1,1 @@
+import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator'; export class CreateTaskDto { @IsString() @IsNotEmpty() @MaxLength(120) title!:string; @IsString() @IsNotEmpty() ownerId!:string; } export class UpdateTaskDto { @IsIn(['todo','doing','done']) status!:string; }

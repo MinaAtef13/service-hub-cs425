@@ -1,0 +1,1 @@
+export default function StaticHome(){return <><h1>ServiceHub</h1><p>Team work, delivered through independently deployable services.</p><section className="card"><span className="tag">SSG</span><h2>Static project overview</h2><p>This page is pre-rendered at build time. Visit the rendering-mode pages to inspect CSR, SSR, and ISR behavior.</p></section></>}

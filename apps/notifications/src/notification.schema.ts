@@ -1,0 +1,1 @@
+import { Prop,Schema,SchemaFactory } from '@nestjs/mongoose'; @Schema({timestamps:true}) export class Notification{@Prop({required:true}) recipientId!:string;@Prop({required:true}) message!:string;@Prop({default:false}) read!:boolean;} export const NotificationSchema=SchemaFactory.createForClass(Notification);

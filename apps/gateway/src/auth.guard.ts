@@ -1,0 +1,1 @@
+import { CanActivate,ExecutionContext,Injectable,UnauthorizedException } from '@nestjs/common'; @Injectable() export class BearerTokenGuard implements CanActivate{canActivate(context:ExecutionContext){const token=context.switchToHttp().getRequest().headers.authorization;if(!token?.startsWith('Bearer '))throw new UnauthorizedException('Bearer token required');return true;}}

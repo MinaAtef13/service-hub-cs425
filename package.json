@@ -1,0 +1,13 @@
+{
+  "name": "service-hub-cs425",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "dev": "concurrently \"npm run dev -w @service-hub/auth\" \"npm run dev -w @service-hub/tasks\" \"npm run dev -w @service-hub/notifications\" \"npm run dev -w @service-hub/gateway\" \"npm run dev -w @service-hub/web\""
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

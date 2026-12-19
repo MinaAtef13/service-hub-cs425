@@ -24,4 +24,13 @@ Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 
 `npm run build` builds everything; `npm test` checks, among other things, that every member's frontend area uses SSG, CSR, SSR and ISR.
 
-Production: the frontend, gateway, auth and most services run on Vercel (`vercel.json`). The tasks service runs on Render (`render.yaml`) because of its WebSocket server. Both redeploy on every push to `main`.
+## Production
+
+| What | URL |
+|---|---|
+| Frontend | https://service-hub-cs425-one.vercel.app |
+| API Gateway | https://service-hub-cs425-one.vercel.app/api/health |
+| A service's health | https://service-hub-cs425-one.vercel.app/api/<service>/public/health |
+| Tasks (Render, WebSockets) | https://service-hub-cs425.onrender.com/tasks/public/health |
+
+The frontend, gateway, auth and every other service run on Vercel (`vercel.json`). The tasks service runs on Render because of its WebSocket server. Both redeploy automatically on every push to `main`. Render's free plan sleeps after 15 idle minutes, so open the site a minute before a demo.

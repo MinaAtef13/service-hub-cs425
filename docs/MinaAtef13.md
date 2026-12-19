@@ -116,7 +116,7 @@ Through the gateway, prefix each path with `/api` (for example `GET /api/tasks`)
   - **Vercel** multi-service deployment (`vercel.json`) for notifications, plus the shared gateway, auth and web. The gateway is at `/api` and the web app at `/`.
   - **Render** (free web service, `render.yaml`) for tasks, because its Socket.IO server needs a long-running process. The gateway reaches it through `TASKS_URL`, and the browser opens the WebSocket to `NEXT_PUBLIC_TASKS_SOCKET_URL`.
   - Both redeploy automatically on every push to `main`.
-- Frontend: `<production URL>` (filled in after the first deployment)
+- Frontend: https://service-hub-cs425-one.vercel.app (filled in after the first deployment)
 - tasks: `https://servicehub-tasks.onrender.com/tasks/public/health`, also reachable as `<production URL>/api/tasks/public/health`
 - notifications: `<production URL>/api/notifications/public/health`
 - Environment variable names: `JWT_SECRET`, `TASKS_DATABASE_URL`, `NOTIFICATIONS_DATABASE_URL`, `TASKS_PORT`, `NOTIFICATIONS_PORT`, `PROJECTS_URL`, `TASKS_URL`, `NOTIFICATIONS_URL`, `NEXT_PUBLIC_TASKS_SOCKET_URL`.

@@ -1,1 +1,6 @@
-export const dynamic='force-dynamic'; export default async function SsrPage(){const generatedAt=new Date().toISOString();return <><h1>Server-rendered status</h1><section className="card"><span className="tag">SSR</span><p>Rendered by the server on every request.</p><p>Server timestamp: {generatedAt}</p></section></>}
+import { redirect } from 'next/navigation';
+
+// Old demo route, kept for existing links; the pages now live under /tasks.
+export default function OldRoute() {
+  redirect('/tasks/board');
+}

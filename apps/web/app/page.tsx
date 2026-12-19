@@ -1,1 +1,28 @@
-export default function StaticHome(){return <><h1>ServiceHub</h1><p>Team work, delivered through independently deployable services.</p><section className="card"><span className="tag">SSG</span><h2>Static project overview</h2><p>This page is pre-rendered at build time. Visit the rendering-mode pages to inspect CSR, SSR, and ISR behavior.</p></section></>}
+import Link from 'next/link';
+import { MEMBERS } from '../lib/members';
+
+// SSG: the team overview is generated once at build time.
+export const dynamic = 'force-static';
+
+export default function Home() {
+  return (
+    <>
+      <h1>ServiceHub</h1>
+      <p>Team work, delivered through independently deployable NestJS microservices behind one API Gateway.</p>
+      <p><Link href="/login">Log in</Link> first; every area below uses the same token.</p>
+      <div className="grid">
+        {MEMBERS.map((m) => (
+          <section className="card" key={m.area}>
+            <h2><Link href={`/${m.area}`}>{m.title}</Link></h2>
+            <p>Services: {m.services.map((s) => <code key={s}>{s}</code>)}</p>
+            <p><span className="tag">{m.realtime}</span></p>
+            <p className="muted">
+              <Link href={`/${m.area}`}>SSG</Link> · <Link href={`/${m.area}/live`}>CSR</Link> ·{' '}
+              <Link href={`/${m.area}/board`}>SSR</Link> · <Link href={`/${m.area}/stats`}>ISR</Link>
+            </p>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

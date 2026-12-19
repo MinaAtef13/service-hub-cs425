@@ -1,1 +1,6 @@
-export const revalidate=60; export default function IsrPage(){return <><h1>Incrementally regenerated updates</h1><section className="card"><span className="tag">ISR</span><p>This route is statically generated and revalidated every 60 seconds.</p></section></>}
+import { redirect } from 'next/navigation';
+
+// Old demo route, kept for existing links; the pages now live under /tasks.
+export default function OldRoute() {
+  redirect('/tasks/stats');
+}

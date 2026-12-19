@@ -1,0 +1,28 @@
+# Render Blueprint for the Tasks Service (MinaAtef13).
+# It runs on Render instead of Vercel because its real-time feature is a WebSocket
+# (Socket.IO) server, which needs a long-running process. Vercel functions cannot hold one.
+# The API Gateway on Vercel reaches it through the TASKS_URL environment variable.
+services:
+  - type: web
+    name: servicehub-tasks
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --workspace @service-hub/tasks --include=dev && npm run build -w @service-hub/tasks
+    startCommand: npm run start -w @service-hub/tasks
+    healthCheckPath: /tasks/public/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/tasks/**
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_SECRET
+        sync: false
+      - key: TASKS_DATABASE_URL
+        sync: false
+      - key: PROJECTS_URL
+        sync: false

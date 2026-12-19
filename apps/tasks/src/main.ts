@@ -7,6 +7,6 @@ async function bootstrap() {
   app.enableCors();
   app.setGlobalPrefix('tasks');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  await app.listen(process.env.TASKS_PORT || 3002);
+  await app.listen(process.env.TASKS_PORT || process.env.PORT || 3002);
 }
 bootstrap();

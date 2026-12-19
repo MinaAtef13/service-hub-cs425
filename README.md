@@ -24,4 +24,4 @@ Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 
 `npm run build` builds everything; `npm test` checks, among other things, that every member's frontend area uses SSG, CSR, SSR and ISR.
 
-Production: https://service-hub-cs425.vercel.app (Vercel multi-service deployment, configured in `vercel.json`).
+Production: the frontend, gateway, auth and most services run on Vercel (`vercel.json`). The tasks service runs on Render (`render.yaml`) because of its WebSocket server. Both redeploy on every push to `main`.

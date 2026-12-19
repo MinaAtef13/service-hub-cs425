@@ -112,12 +112,15 @@ Through the gateway, prefix each path with `/api` (for example `GET /api/tasks`)
 
 ## 9. Deployment
 
-- Platform: Vercel multi-service deployment (`vercel.json`). The gateway is at `/api` and the web app at `/`.
-- Frontend: https://service-hub-cs425.vercel.app
-- tasks: https://service-hub-cs425.vercel.app/api/tasks/public/health
-- notifications: https://service-hub-cs425.vercel.app/api/notifications/public/health
+- Platforms:
+  - **Vercel** multi-service deployment (`vercel.json`) for notifications, plus the shared gateway, auth and web. The gateway is at `/api` and the web app at `/`.
+  - **Render** (free web service, `render.yaml`) for tasks, because its Socket.IO server needs a long-running process. The gateway reaches it through `TASKS_URL`, and the browser opens the WebSocket to `NEXT_PUBLIC_TASKS_SOCKET_URL`.
+  - Both redeploy automatically on every push to `main`.
+- Frontend: `<production URL>` (filled in after the first deployment)
+- tasks: `https://servicehub-tasks.onrender.com/tasks/public/health`, also reachable as `<production URL>/api/tasks/public/health`
+- notifications: `<production URL>/api/notifications/public/health`
 - Environment variable names: `JWT_SECRET`, `TASKS_DATABASE_URL`, `NOTIFICATIONS_DATABASE_URL`, `TASKS_PORT`, `NOTIFICATIONS_PORT`, `PROJECTS_URL`, `TASKS_URL`, `NOTIFICATIONS_URL`, `NEXT_PUBLIC_TASKS_SOCKET_URL`.
-- Note: Vercel functions do not keep WebSocket connections open. The tasks service's Socket.IO endpoint must therefore run on a host with persistent connections (for example Render or Railway, using `apps/tasks/Dockerfile`), with `NEXT_PUBLIC_TASKS_SOCKET_URL` pointing to it. Record that URL here once it is deployed.
+- Render's free plan sleeps after 15 idle minutes, and the first request then takes about a minute. Open the site a minute before a demo.
 
 ## 10. Run and test locally
 

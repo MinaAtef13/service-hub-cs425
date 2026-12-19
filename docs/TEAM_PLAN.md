@@ -38,6 +38,7 @@ All services share `JWT_SECRET`, which they use to verify tokens issued by the A
 - **Routing:** `/api/<name>/<rest>` at the gateway is forwarded to `<NAME>_URL/<name>/<rest>`. Every service sets `setGlobalPrefix('<name>')`.
 - **Auth:** the gateway verifies the bearer token with the Auth Service. `/api/auth/*` and `/api/<name>/public/*` are open. SSE clients may pass `?access_token=`. Each service also runs its own JWT guard.
 - **Streaming:** the gateway pipes responses, so SSE and long polling work through it. WebSocket clients connect to their service directly.
+- **Hosting:** everything runs on Vercel (`vercel.json`) except tasks, which runs on Render (`render.yaml`) because it holds WebSocket connections.
 - **Health:** every service exposes `GET /<name>/public/health`.
 - **Service-to-service calls** go directly to `<NAME>_URL`, forward the caller's `Authorization` header, send `X-Caller-Service: <name>`, use a 3 s timeout, and degrade gracefully when the other side is down.
 - **Frontend:** each member owns `apps/web/app/<area>/` with `page.tsx` (SSG), `live/page.tsx` (CSR + real-time), `board/page.tsx` (SSR) and `stats/page.tsx` (ISR), using helpers from `apps/web/lib/api.ts`.

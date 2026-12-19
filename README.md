@@ -1,12 +1,27 @@
-# ServiceHub - CS425 Service-Oriented System
+# ServiceHub: CS425 Service-Oriented System
 
-ServiceHub is a team collaboration application built as a Next.js frontend, API Gateway, Authentication Service, Task Service, and Notification Service. It demonstrates independent NestJS microservices backed by separate MongoDB databases, a Socket.IO real-time task feed, and every required Next.js rendering mode.
+ServiceHub is a team collaboration system: a Next.js frontend, an API Gateway and an Authentication Service (shared), plus **14 NestJS microservices**. Each of the 7 team members owns two services, and each service has its own MongoDB database.
+
+| Member | Services | Real-time feature | Frontend area | Documentation |
+|---|---|---|---|---|
+| MinaAtef13 (lead) | tasks, notifications | WebSockets: live task board | `/tasks` | [docs/MinaAtef13.md](docs/MinaAtef13.md) |
+| houssenii | projects, comments | SSE: live comment stream | `/projects` | `docs/houssenii.md` |
+| thelinkedlist111 | chat, presence | Long polling: chat messages | `/chat` | `docs/thelinkedlist111.md` |
+| AlhussienA | documents, activity | Short polling: activity feed | `/documents` | `docs/AlhussienA.md` |
+| AhmedTH250105 | meetings, webhooks | Webhooks: meeting events | `/meetings` | `docs/AhmedTH250105.md` |
+| Youssefff25 | polls, votes | SSE: live poll results | `/polls` | `docs/Youssefff25.md` |
+| Osama-khalil-240985 | timelogs, reports | Short polling: who is working now | `/timelogs` | `docs/Osama-khalil-240985.md` |
+
+Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 
 ## Quick start
 
-1. Copy `.env.example` to `.env` and set `JWT_SECRET`.
-2. Run `docker compose up -d` to start the three database instances.
-3. Run `npm install` and then `npm run dev`.
-4. Open `http://localhost:3004` for the web client; gateway API is `http://localhost:3000/api`.
+1. Copy `.env.example` to `.env` and set `JWT_SECRET` (and Atlas URLs if you use Atlas).
+2. `docker compose up -d` starts one local MongoDB; every service uses its own database on it.
+3. `npm install`
+4. `npm run dev` starts every app in `apps/*`. `npm run dev:core` starts only auth, gateway, tasks, notifications and web.
+5. Open http://localhost:3004 → **Login** (demo password `password`). The gateway lists all services at http://localhost:3000/api.
 
-See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) for the complete implementation and verification guide.
+`npm run build` builds everything; `npm test` checks, among other things, that every member's frontend area uses SSG, CSR, SSR and ISR.
+
+Production: https://service-hub-cs425.vercel.app (Vercel multi-service deployment, configured in `vercel.json`).

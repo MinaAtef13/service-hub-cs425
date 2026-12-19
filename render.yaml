@@ -2,9 +2,10 @@
 # It runs on Render instead of Vercel because its real-time feature is a WebSocket
 # (Socket.IO) server, which needs a long-running process. Vercel functions cannot hold one.
 # The API Gateway on Vercel reaches it through the TASKS_URL environment variable.
+# Live service: https://service-hub-cs425.onrender.com (created in the Render dashboard with these same settings).
 services:
   - type: web
-    name: servicehub-tasks
+    name: service-hub-cs425
     runtime: node
     plan: free
     region: frankfurt

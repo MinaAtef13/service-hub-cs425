@@ -56,7 +56,7 @@ The real-time feature uses **WebSockets** (Socket.IO) because the UI needs immed
 
 ## 8. Teammate integration
 
-Set `TEAMMATE_SERVICE_URL` to a teammate-owned service URL that implements `GET /health`. The Notification Service calls it through `HttpService`, reporting availability at `/notifications/teammate-health`. Before submission, replace the placeholder URL with the real teammate URL and record its exact contract and test evidence.
+Set `TEAMMATE_SERVICE_URL` to a teammate-owned service URL that implements `GET /health`. The Notification Service calls it through `HttpService`, reporting availability at `/notifications/teammate-health`. The API Gateway proxies this as `GET /api/notifications/teammate-health`. Before submission, replace the placeholder URL with the real teammate URL and record its exact contract and test evidence.
 
 ## 9. Deployment
 

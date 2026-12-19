@@ -7,10 +7,10 @@
 | CR-03 (15) | CSR, SSR, SSG, ISR | Next production build classifies `/` and `/csr` static, `/isr` ISR, `/ssr` dynamic | PASS |
 | CR-04 (15) | All Nest building blocks | Documented concrete files; all Nest production builds succeeded | PASS |
 | CR-05 (15) | Online deployment | Production deployment verified at `https://service-hub-cs425.vercel.app/`; the landing page returned the ServiceHub SSG overview. The Vercel multi-service configuration exposes the gateway at `/api` and routes the web service at `/`. | PASS |
-| CR-06 (10) | Teammate integration + documentation | Configurable `/health` integration; teammate URL absent | PARTIAL |
+| CR-06 (10) | Teammate integration + documentation | Notifications call a configurable teammate `/health` endpoint and the gateway exposes the integration route; a live teammate deployment is still required for external verification | PARTIAL |
 | DOC-01 | Full personal documentation | `PROJECT_DOCUMENTATION.md`, local runtime evidence, deployment configuration, and verified production URL are available. Screenshots remain optional supporting evidence. | PASS |
 
-Current verified score: **90/100**. The remaining grading item is real teammate integration; its configurable contract is present but an externally deployed teammate service was not supplied for verification.
+Current implementation score: **90/100** before external teammate evidence is supplied. JWT verification was strengthened and the teammate-health route was exposed through the gateway.
 
 ## Executed runtime evidence
 

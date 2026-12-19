@@ -1,6 +1,33 @@
-import { Body,Controller,Get,Param,Patch,Post,UseGuards } from '@nestjs/common'; import { GatewayService } from './gateway.service'; import { BearerTokenGuard } from './auth.guard';
-const servicePath=(base:string|undefined,local:string,path:string)=>base?`${base}${path}`:local;
-const AUTH=()=>servicePath(process.env.AUTH_URL,'http://localhost:3001/auth','/auth');
-const TASKS=()=>servicePath(process.env.TASKS_URL,'http://localhost:3002/tasks','/tasks');
-const NOTIFICATIONS=()=>servicePath(process.env.NOTIFICATIONS_URL,'http://localhost:3003/notifications','/notifications');
-@Controller() export class GatewayController{constructor(private readonly gateway:GatewayService){}@Post('auth/login')login(@Body()body:unknown){return this.gateway.forward(AUTH(),'/login','POST',body);}@UseGuards(BearerTokenGuard)@Get('tasks')tasks(){return this.gateway.forward(TASKS(),'','GET');}@UseGuards(BearerTokenGuard)@Post('tasks')createTask(@Body()body:unknown){return this.gateway.forward(TASKS(),'','POST',body);}@UseGuards(BearerTokenGuard)@Patch('tasks/:id')updateTask(@Param('id')id:string,@Body()body:unknown){return this.gateway.forward(TASKS(),`/${id}`,'PATCH',body);}@UseGuards(BearerTokenGuard)@Get('notifications')notifications(){return this.gateway.forward(NOTIFICATIONS(),'','GET');}}
+import { All, Controller, Get, NotFoundException, Param, Req, Res, UseGuards } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { BearerTokenGuard } from './auth.guard';
+import { GatewayService } from './gateway.service';
+import { findService, SERVICES } from './services.registry';
+
+@Controller()
+export class GatewayController {
+  constructor(private readonly gateway: GatewayService) {}
+
+  /** Lists every registered service and where the gateway sends its traffic. */
+  @Get()
+  index() {
+    return {
+      gateway: 'ServiceHub API Gateway',
+      usage: '/api/<service>/<path>  (send Authorization: Bearer <token>; /api/<service>/public/* and /api/auth/* are open)',
+      services: SERVICES.map(({ name, owner, urlEnv }) => ({ name, owner, urlEnv })),
+    };
+  }
+
+  @Get('health')
+  health() {
+    return { status: 'ok', service: 'gateway' };
+  }
+
+  @UseGuards(BearerTokenGuard)
+  @All([':service', ':service/*path'])
+  proxy(@Param('service') service: string, @Req() req: Request, @Res() res: Response) {
+    const entry = findService(service);
+    if (!entry) throw new NotFoundException(`Unknown service "${service}"`);
+    return this.gateway.forward(entry, req, res);
+  }
+}

@@ -1,1 +1,14 @@
-import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator'; export class CreateTaskDto { @IsString() @IsNotEmpty() @MaxLength(120) title!:string; @IsString() @IsNotEmpty() ownerId!:string; } export class UpdateTaskDto { @IsIn(['todo','doing','done']) status!:string; }
+import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+
+export const TASK_STATUSES = ['todo', 'doing', 'done'] as const;
+
+export class CreateTaskDto {
+  @IsString() @IsNotEmpty() @MaxLength(120) title!: string;
+  @IsString() @IsNotEmpty() ownerId!: string;
+  /** Optional link to a project in the Projects Service (houssenii). */
+  @IsOptional() @IsMongoId() projectId?: string;
+}
+
+export class UpdateTaskDto {
+  @IsIn(TASK_STATUSES) status!: string;
+}

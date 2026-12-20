@@ -7,6 +7,8 @@
     "webhooks": { "root": "apps/webhooks", "framework": "nestjs" },
     "projects": { "root": "apps/projects", "framework": "nestjs" },
     "comments": { "root": "apps/comments", "framework": "nestjs" },
+    "chat": { "root": "apps/chat", "framework": "nestjs" },
+    "presence": { "root": "apps/presence", "framework": "nestjs" },
     "gateway": {
       "root": "apps/gateway",
       "framework": "nestjs",
@@ -16,7 +18,9 @@
         { "type": "service", "service": "meetings", "format": "url", "env": "MEETINGS_URL" },
         { "type": "service", "service": "webhooks", "format": "url", "env": "WEBHOOKS_URL" },
         { "type": "service", "service": "projects", "format": "url", "env": "PROJECTS_URL" },
-        { "type": "service", "service": "comments", "format": "url", "env": "COMMENTS_URL" }
+        { "type": "service", "service": "comments", "format": "url", "env": "COMMENTS_URL" },
+        { "type": "service", "service": "chat", "format": "url", "env": "CHAT_URL" },
+        { "type": "service", "service": "presence", "format": "url", "env": "PRESENCE_URL" }
       ]
     },
     "web": { "root": "apps/web", "framework": "nextjs" }

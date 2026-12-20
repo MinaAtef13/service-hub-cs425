@@ -55,7 +55,7 @@ export class WebhooksService {
     });
 
     if (dto.url.endsWith('/public/inbox/pending')) {
-      const base = process.env.WEBHOOKS_URL || 'http://localhost:3018';
+      const base = process.env.WEBHOOKS_PUBLIC_URL || process.env.WEBHOOKS_URL || 'http://localhost:3018';
       const url = `${base}/webhooks/public/inbox/${subscription._id}`;
       await this.subscriptions.findByIdAndUpdate(
         subscription._id,

@@ -196,6 +196,7 @@ Environment variable names read by the services:
 - `WEBHOOKS_PORT`
 - `WEBHOOKS_DATABASE_URL`
 - `WEBHOOKS_URL`
+- `WEBHOOKS_PUBLIC_URL` — public gateway base URL used for the built-in inbox
 - `NOTIFICATIONS_URL`
 - `PROJECTS_URL` (optional)
 

@@ -1,8 +1,9 @@
-import { ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { EventEmitter } from 'node:events';
 import { Model, Types } from 'mongoose';
-import { Channel, ChannelDocument } from './channel.schema';
+import { isChatAdmin } from './admin';
+import { Channel, ChannelDocument, Mute } from './channel.schema';
 import { CreateChannelDto, SendMessageDto } from './dto';
 import { Message, MessageDocument } from './message.schema';
 import { PresenceClient } from './presence.client';
@@ -15,6 +16,9 @@ const POLL_INTERVAL_MS = 1_000;
 /** Spam limit: one user may send at most SEND_LIMIT messages (in all channels) per SEND_WINDOW_MS. */
 export const SEND_LIMIT = 5;
 export const SEND_WINDOW_MS = 10_000;
+
+const REMOVED_MESSAGE = 'You were removed from this channel by a chat admin';
+const key = (email: string) => email.trim().toLowerCase();
 
 /** Shape returned by GET /chat/channels. */
 export interface ChannelSummary {
@@ -45,9 +49,10 @@ export class ChatService {
 
   // ---------- channels ----------
 
-  /** All channels, newest first, each with its last message (used by the SSR board and the live page). */
-  async listChannels(): Promise<ChannelSummary[]> {
-    const channels = await this.channels.find().sort({ createdAt: -1 }).lean().exec();
+  /** Channels the viewer may see (kicked ones are hidden), newest first, each with its last message. */
+  async listChannels(viewer: string): Promise<ChannelSummary[]> {
+    const filter = isChatAdmin(viewer) ? {} : { kicked: { $ne: key(viewer) } };
+    const channels = await this.channels.find(filter).sort({ createdAt: -1 }).lean().exec();
     const last = await this.messages.aggregate<{ _id: Types.ObjectId; body: string; senderId: string; createdAt: Date; count: number }>([
       { $match: { channelId: { $in: channels.map((c) => c._id) } } },
       { $sort: { createdAt: -1 } },
@@ -90,17 +95,29 @@ export class ChatService {
     return channel;
   }
 
+  /** The channel, or 403 if a chat admin kicked this user from it. */
+  private async requireAccess(channelId: string, viewer: string) {
+    const channel = await this.requireChannel(channelId);
+    if ((channel.kicked ?? []).includes(key(viewer))) throw new ForbiddenException(REMOVED_MESSAGE);
+    return channel;
+  }
+
   // ---------- messages ----------
 
   /** The newest `limit` messages, returned oldest -> newest so the UI can append. */
-  async history(channelId: string, limit: number) {
-    await this.requireChannel(channelId);
+  async history(channelId: string, limit: number, viewer: string) {
+    await this.requireAccess(channelId, viewer);
     const newest = await this.messages.find({ channelId }).sort({ createdAt: -1 }).limit(limit).lean().exec();
     return newest.reverse();
   }
 
   async send(channelId: string, dto: SendMessageDto, senderId: string) {
-    await this.requireChannel(channelId);
+    const channel = await this.requireAccess(channelId, senderId);
+    const mute = (channel.muted ?? []).find((m) => m.email === key(senderId) && m.until.getTime() > Date.now());
+    if (mute) {
+      const minutes = Math.ceil((mute.until.getTime() - Date.now()) / 60_000);
+      throw new ForbiddenException(`A chat admin muted you in this channel. You can write again in ${minutes} minute(s).`);
+    }
     await this.checkSpamLimit(senderId);
     const message = await this.messages.create({ channelId, senderId, body: dto.body.trim() });
     this.newMessages.emit(channelId, message);
@@ -127,10 +144,11 @@ export class ChatService {
    * Holds the request open until a message newer than `after` exists (then returns it at once)
    * or POLL_TIMEOUT_MS passes (then returns []). Stops early if the client goes away.
    */
-  async poll(channelId: string, after: Date, signal: AbortSignal) {
-    await this.requireChannel(channelId);
+  async poll(channelId: string, after: Date, signal: AbortSignal, viewer: string) {
     const deadline = Date.now() + POLL_TIMEOUT_MS;
     while (!signal.aborted) {
+      // Checked every round, so a user kicked while waiting gets 403 within a second.
+      await this.requireAccess(channelId, viewer);
       const fresh = await this.messages
         .find({ channelId, createdAt: { $gt: after } })
         .sort({ createdAt: 1 })
@@ -163,8 +181,8 @@ export class ChatService {
   // ---------- presence ----------
 
   /** Channel members (creator + everyone who wrote in it) who are online right now, according to the presence service. */
-  async onlineInChannel(channelId: string, authorization?: string) {
-    const channel = await this.requireChannel(channelId);
+  async onlineInChannel(channelId: string, viewer: string, authorization?: string) {
+    const channel = await this.requireAccess(channelId, viewer);
     const senders: string[] = await this.messages.distinct('senderId', { channelId });
     const members = new Set([channel.createdBy, ...senders]);
     const online = await this.presence.online(authorization);
@@ -173,6 +191,56 @@ export class ChatService {
       presenceAvailable: online !== null,
       online: (online ?? []).filter((u) => members.has(u.email)),
     };
+  }
+
+  // ---------- moderation (chat admins only; ChatAdminGuard checks that) ----------
+
+  /** Who is muted (only mutes that have not ended) and who is kicked in one channel. */
+  async moderation(channelId: string): Promise<{ channelId: string; muted: Mute[]; kicked: string[] }> {
+    const channel = await this.requireChannel(channelId);
+    const now = Date.now();
+    return {
+      channelId,
+      muted: (channel.muted ?? []).filter((m) => m.until.getTime() > now).map((m) => ({ email: m.email, until: m.until })),
+      kicked: channel.kicked ?? [],
+    };
+  }
+
+  private target(email: string) {
+    const target = key(email);
+    if (isChatAdmin(target)) throw new BadRequestException('A chat admin cannot be muted or kicked');
+    return target;
+  }
+
+  async mute(channelId: string, email: string, minutes: number) {
+    const target = this.target(email);
+    await this.requireChannel(channelId);
+    const until = new Date(Date.now() + minutes * 60_000);
+    // Replace any earlier mute of the same user with the new end time.
+    await this.channels.updateOne({ _id: channelId }, { $pull: { muted: { email: target } } }).exec();
+    await this.channels.updateOne({ _id: channelId }, { $push: { muted: { email: target, until } } }).exec();
+    return this.moderation(channelId);
+  }
+
+  async unmute(channelId: string, email: string) {
+    await this.requireChannel(channelId);
+    await this.channels.updateOne({ _id: channelId }, { $pull: { muted: { email: key(email) } } }).exec();
+    return this.moderation(channelId);
+  }
+
+  async kick(channelId: string, email: string) {
+    const target = this.target(email);
+    await this.requireChannel(channelId);
+    await this.channels.updateOne({ _id: channelId }, { $addToSet: { kicked: target } }).exec();
+    // Wake the long polls waiting on this channel, so the kicked user's poll gets its 403 at once.
+    this.newMessages.emit(channelId);
+    return this.moderation(channelId);
+  }
+
+  async unkick(channelId: string, email: string) {
+    await this.requireChannel(channelId);
+    await this.channels.updateOne({ _id: channelId }, { $pull: { kicked: key(email) } }).exec();
+    return this.moderation(channelId);
   }
 
   // ---------- public stats (ISR page) ----------

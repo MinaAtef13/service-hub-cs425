@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Channel, ChannelSchema } from './channel.schema';
+import { ChatAdminGuard } from './chat-admin.guard';
 import { ChatController } from './chat.controller';
 import { ChatService } from './chat.service';
 import { Message, MessageSchema } from './message.schema';
@@ -18,6 +19,6 @@ import { ResponseTimeInterceptor } from './response-time.interceptor';
     ]),
   ],
   controllers: [ChatController],
-  providers: [ChatService, ProjectsClient, PresenceClient, ResponseTimeInterceptor],
+  providers: [ChatService, ProjectsClient, PresenceClient, ResponseTimeInterceptor, ChatAdminGuard],
 })
 export class AppModule {}

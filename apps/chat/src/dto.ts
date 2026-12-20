@@ -1,4 +1,4 @@
-import { IsMongoId, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
 /**
  * POST /chat/channels
@@ -19,4 +19,14 @@ export class CreateChannelDto {
 /** POST /chat/channels/:id/messages */
 export class SendMessageDto {
   @IsString() @IsNotEmpty() @MaxLength(1000) body!: string;
+}
+
+/** Admin only: POST /chat/channels/:id/kick, /unkick and /unmute */
+export class ModerationTargetDto {
+  @IsEmail({}, { message: 'email must be the email of the user' }) email!: string;
+}
+
+/** Admin only: POST /chat/channels/:id/mute */
+export class MuteUserDto extends ModerationTargetDto {
+  @IsInt() @Min(1) @Max(1440, { message: 'minutes must be from 1 to 1440 (one day)' }) minutes!: number;
 }

@@ -1,12 +1,17 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { Observable, Subject } from 'rxjs';
 import { Ballot, BallotDocument } from './ballot.schema';
 import { CastVoteDto, PollResults } from './dto';
 import { PollsClient } from './polls.client';
 
 @Injectable()
 export class VotesService {
+  /** Every new tally is pushed here after a vote; SSE streams subscribe and filter by pollId. */
+  private readonly results = new Subject<PollResults>();
+  readonly results$: Observable<PollResults> = this.results.asObservable();
+
   constructor(
     @InjectModel(Ballot.name) private readonly ballots: Model<BallotDocument>,
     private readonly polls: PollsClient,
@@ -21,7 +26,9 @@ export class VotesService {
     if (await this.ballots.exists({ pollId: dto.pollId, voterId })) throw new ConflictException('You already voted in this poll');
     try {
       const ballot = await this.ballots.create({ pollId: dto.pollId, optionId: dto.optionId, voterId });
-      return { ballot, results: await this.tally(dto.pollId) };
+      const results = await this.tally(dto.pollId);
+      this.results.next(results); // live push to every open SSE stream of this poll (same instance)
+      return { ballot, results };
     } catch (error) {
       // Two requests at the same time: the unique index still guarantees one vote.
       if ((error as { code?: number }).code === 11000) throw new ConflictException('You already voted in this poll');

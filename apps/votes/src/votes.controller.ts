@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Param, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, MessageEvent, Param, Post, Req, Sse, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Observable } from 'rxjs';
 import { CallerTimingInterceptor } from './caller-timing.interceptor';
 import { CastVoteDto } from './dto';
 import { JwtAuthGuard, Voter } from './jwt-auth.guard';
 import { ParseObjectIdPipe } from './parse-object-id.pipe';
 import { Public } from './public.decorator';
+import { resultsStream } from './results-stream';
 import { VotesService } from './votes.service';
 
 type AuthedRequest = { user: Voter; headers: Record<string, string | undefined> };
@@ -37,5 +39,11 @@ export class VotesController {
   @Get('results/:pollId')
   results(@Param('pollId', ParseObjectIdPipe) pollId: string) {
     return this.service.tally(pollId);
+  }
+
+  /** Real-time feature: Server-Sent Events with the live tally of one poll (event type "results"). */
+  @Sse('stream/:pollId')
+  stream(@Param('pollId', ParseObjectIdPipe) pollId: string): Observable<MessageEvent> {
+    return resultsStream(pollId, this.service.results$, (id) => this.service.tally(id));
   }
 }

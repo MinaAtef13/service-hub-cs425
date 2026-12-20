@@ -343,19 +343,28 @@ The other way round, **votes → polls** (`polls.client.ts`) validates each ball
 
 ## 9. Deployment
 
-- **Platform:** Vercel, multi-service project defined in `vercel.json` (redeploys on every push to `main`). I added the `polls` and `votes` services (`framework: nestjs`) and the `POLLS_URL` / `VOTES_URL` bindings on the gateway.
+- **Platform:** Vercel. Each of my services runs in **its own Vercel project**, because the team's main project reached the free (Hobby) plan's limit of 12 functions per deployment:
+
+| Vercel project | Root directory | Source |
+|---|---|---|
+| `service-hub-polls` | `apps/polls` | GitHub repository `MinaAtef13/service-hub-cs425`, branch `main` |
+| `service-hub-votes` | `apps/votes` | GitHub repository `MinaAtef13/service-hub-cs425`, branch `main` |
+
+  Both projects redeploy automatically on every push to `main`. The frontend and the API Gateway stay in the team's main project (`service-hub-cs425`), and the gateway forwards `/api/polls/*` and `/api/votes/*` to my two projects.
 - **URLs:**
 
 | What | URL |
 |---|---|
 | Frontend | https://service-hub-cs425-one.vercel.app/polls |
-| polls health | https://service-hub-cs425-one.vercel.app/api/polls/public/health |
-| votes health | https://service-hub-cs425-one.vercel.app/api/votes/public/health |
+| polls health (direct) | https://service-hub-polls.vercel.app/polls/public/health |
+| votes health (direct) | https://service-hub-votes.vercel.app/votes/public/health |
+| polls health (through the gateway) | https://service-hub-cs425-one.vercel.app/api/polls/public/health |
+| votes health (through the gateway) | https://service-hub-cs425-one.vercel.app/api/votes/public/health |
 
 - **Environment variables (names only, values are set by MinaAtef13 in Vercel):**
-  - polls: `POLLS_DATABASE_URL`, `JWT_SECRET`, `VOTES_URL`, `NOTIFICATIONS_URL` (`POLLS_PORT` locally only)
-  - votes: `VOTES_DATABASE_URL`, `JWT_SECRET`, `POLLS_URL` (`VOTES_PORT` locally only)
-  - gateway: `POLLS_URL`, `VOTES_URL` (bindings in `vercel.json`)
+  - `service-hub-polls`: `POLLS_DATABASE_URL`, `JWT_SECRET`, `VOTES_URL`, `NOTIFICATIONS_URL` (`POLLS_PORT` locally only)
+  - `service-hub-votes`: `VOTES_DATABASE_URL`, `JWT_SECRET`, `POLLS_URL` (`VOTES_PORT` locally only)
+  - gateway (main project): `POLLS_URL`, `VOTES_URL`, set as project environment variables that point to the two projects above (they are not `vercel.json` bindings).
 - **Database names:** `polls` and `votes` (same Atlas cluster as the team, separate databases).
 - **SSE on serverless:** Vercel functions have a maximum duration, so the browser's EventSource reconnects from time to time. This is expected: the first event after a reconnect is the current tally, and the 3 s database re-check keeps all copies of the service consistent.
 

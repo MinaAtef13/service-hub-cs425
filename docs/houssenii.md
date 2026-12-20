@@ -141,4 +141,30 @@ The MongoDB database names are `projects` and `comments`. Values and secrets are
    - `npm run build -w @service-hub/web`
    - `npm test -w @service-hub/web`
 
-Screenshots should be placed in `docs/screenshots/houssenii/`: all four pages, real-time behavior in two browser windows, and a successful notification integration.
+## 11. Screenshots
+
+Taken on the production site with `node scripts/capture-projects-screenshots.mjs`.
+
+![Projects and comments overview](screenshots/houssenii/projects-overview.png)
+
+*`/projects` (SSG): the overview, built once at build time.*
+
+![Live project comments](screenshots/houssenii/projects-live.png)
+
+*`/projects/live` (CSR + SSE): after logging in, a member creates a project and comments on it.*
+
+![Two windows receiving a comment over SSE](screenshots/houssenii/comments-live-two-windows.png)
+
+*Real-time: two different users have the same project open. The comment posted in window 2 appears in window 1 over Server-Sent Events, without a reload.*
+
+![Project board](screenshots/houssenii/projects-board.png)
+
+*`/projects/board` (SSR): rendered for every request with the visitor's login.*
+
+![Project statistics](screenshots/houssenii/projects-stats.png)
+
+*`/projects/stats` (ISR): public counts, regenerated at most every 60 seconds.*
+
+![Comment notification for the project owner](screenshots/houssenii/comment-notification.png)
+
+*Integration: the comments service notified the project owner through the Notifications service; the notification appears on the owner's `/tasks/board`.*

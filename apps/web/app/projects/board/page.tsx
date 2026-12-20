@@ -1,26 +1,19 @@
+import Link from 'next/link';
+import { serverFetch } from '../../../lib/api';
+import type { Project } from '../api';
+
+// SSR: rendered for every request with the token cookie, because the list is private to the team.
 export const dynamic = 'force-dynamic';
 
-import { Project } from '../api';
-
-async function serverFetch(path: string) {
-  const base = process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:3000/api';
-  try {
-    const response = await fetch(`${base}${path}`, { cache: 'no-store' });
-    return response.ok ? await response.json() as unknown : null;
-  } catch {
-    return null;
-  }
-}
-
 export default async function ProjectsBoardPage() {
-  const projects = await serverFetch('/projects') as Project[] | null;
+  const projects = await serverFetch<Project[]>('/projects', { auth: true, cache: 'no-store' });
 
   return (
     <>
       <h1>Project board</h1>
       <section className="card">
         <span className="tag">SSR</span>
-        <p>The server fetches the logged-in member&apos;s projects on every request so membership changes are immediate.</p>
+        <p>The server fetches the team&apos;s projects on every request with the visitor&apos;s login, so changes are visible immediately.</p>
       </section>
       {projects ? (
         <section className="grid">
@@ -34,7 +27,7 @@ export default async function ProjectsBoardPage() {
           {!projects.length && <p className="muted">No projects found.</p>}
         </section>
       ) : (
-        <section className="card">The projects service is currently unavailable.</section>
+        <section className="card">Could not load projects. <Link href="/login">Log in</Link> first, then reload.</section>
       )}
     </>
   );

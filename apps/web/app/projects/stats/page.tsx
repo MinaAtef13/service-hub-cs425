@@ -1,20 +1,15 @@
+import { serverFetch } from '../../../lib/api';
+
 export const revalidate = 60;
 
-async function serverFetch(path: string) {
-  const base = process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:3000/api';
-  try {
-    const response = await fetch(`${base}${path}`, { next: { revalidate: 60 } });
-    return response.ok ? await response.json() as unknown : null;
-  } catch {
-    return null;
-  }
-}
+type ProjectStats = { total: number; active: number; archived: number };
+type CommentStats = { total: number };
 
 export default async function ProjectsStatsPage() {
   const [projectStats, commentStats] = await Promise.all([
-    serverFetch('/projects/public/stats'),
-    serverFetch('/comments/public/stats'),
-  ]) as [any, any];
+    serverFetch<ProjectStats>('/projects/public/stats', { revalidate: 60 }),
+    serverFetch<CommentStats>('/comments/public/stats', { revalidate: 60 }),
+  ]);
 
   return (
     <>

@@ -79,16 +79,18 @@ sequenceDiagram
     C->>N: POST notification (when applicable)
 ```
 
-Test in two tabs on `/projects/live`, select the same project, post a comment in one tab, and confirm it appears in the other.
+Test in two browser windows on `/projects/live`, logged in as two different users: create a project with the form (or select an existing one) in both, post a comment in one window, and confirm it appears in the other without a reload.
 
 ## 6. Next.js pages
 
 | Page | Rendering | Reason |
 |---|---|---|
 | `/projects` | SSG | Stable service overview can be generated at build time. |
-| `/projects/live` | CSR | EventSource and interactive comment posting run in the browser. |
-| `/projects/board` | SSR | Project membership and status should be fresh on every request. |
-| `/projects/stats` | ISR | Counts change occasionally and can be revalidated every 60 seconds. |
+| `/projects/live` | CSR | EventSource, creating a project, and posting comments run in the browser with the token saved by `/login`. |
+| `/projects/board` | SSR | The list needs the visitor's login (token cookie), and membership and status should be fresh on every request. |
+| `/projects/stats` | ISR | Public counts change occasionally and can be revalidated every 60 seconds. |
+
+The pages use the shared helpers in `apps/web/lib/api.ts`: `getToken()` in the browser, and `serverFetch()` for the board (with the token cookie) and the statistics (public endpoints only).
 
 ## 7. NestJS building blocks
 
@@ -107,7 +109,13 @@ The comments service checks project ownership and name through the projects serv
 
 ## 9. Deployment
 
-The platform is Vercel. The frontend and both service URLs are configured through the repository deployment. Environment variable names used by these services are:
+The platform is Vercel. Both services and the frontend are part of the main project:
+
+- Pages: <https://service-hub-cs425-one.vercel.app/projects>
+- Projects health: <https://service-hub-cs425-one.vercel.app/api/projects/public/health>
+- Comments health: <https://service-hub-cs425-one.vercel.app/api/comments/public/health>
+
+The service URLs are configured through the repository deployment. Environment variable names used by these services are:
 
 - `PROJECTS_PORT`
 - `PROJECTS_DATABASE_URL`

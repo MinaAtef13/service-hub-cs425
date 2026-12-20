@@ -1,5 +1,9 @@
 'use client';
 
+import { getToken } from '../../lib/api';
+
+export { getToken };
+
 export type Project = {
   _id: string;
   name: string;
@@ -18,11 +22,6 @@ export type Comment = {
   body: string;
   createdAt?: string;
 };
-
-export function getToken(): string {
-  if (typeof window === 'undefined') return '';
-  return window.localStorage.getItem('accessToken') || '';
-}
 
 export function apiFetch(path: string, options: RequestInit = {}) {
   const base = process.env.NEXT_PUBLIC_GATEWAY_URL || '/api';

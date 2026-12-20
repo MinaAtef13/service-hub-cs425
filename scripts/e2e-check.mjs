@@ -189,11 +189,18 @@ await Promise.all([
       const status = await call('POST', '/timelogs/start', { as: bob, body: { taskId: '000000000000000000000000' } }).then(() => 201, (e) => e.status);
       expect(status === 400, `expected 400, got ${status}`);
     });
-    await check('Osama-khalil-240985', 'generate a report (reports -> timelogs)', async () => {
+    await check('Osama-khalil-240985', 'report covers the whole team (reports -> timelogs)', async () => {
+      await call('POST', '/timelogs/stop', { as: bob, body: {} }).catch(() => {});
+      await call('POST', '/timelogs/start', { as: bob, body: { taskId: task._id, note: tag } });
+      await call('POST', '/timelogs/stop', { as: bob, body: {} });
       const report = await call('POST', '/reports/generate', {
         body: { from: new Date(Date.now() - 3600000).toISOString(), to: new Date(Date.now() + 60000).toISOString() },
       });
       expect(report.byTask?.some((t) => t.taskTitle === tag), 'the tracked task is not in the report');
+      const users = (report.byUser ?? []).map((u) => u.userId);
+      expect(users.includes(alice) && users.includes(bob), `the report only covers: ${users.join(', ')}`);
+      const own = await call('GET', '/timelogs');
+      expect(own.length && own.every((e) => e.userId === alice), "a user's own list contains other people's entries");
     });
   })(),
 ]);

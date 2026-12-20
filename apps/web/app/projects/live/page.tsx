@@ -1,20 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { apiFetch, Comment, getToken, Project, sseUrl } from '../api';
 
 export default function ProjectsLivePage() {
+  // Set after mounting: the server has no access to the saved token, so both must render the same HTML first.
+  const [loggedIn, setLoggedIn] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState('');
   const [comments, setComments] = useState<Comment[]>([]);
   const [body, setBody] = useState('');
   const [message, setMessage] = useState('');
+  const [name, setName] = useState('');
+  const [member, setMember] = useState('');
 
   useEffect(() => {
     if (!getToken()) {
       setMessage('Log in first');
       return;
     }
+    setLoggedIn(true);
     apiFetch('/projects')
       .then(async (response) => response.ok ? response.json() as Promise<Project[]> : [])
       .then((items) => {
@@ -39,6 +45,26 @@ export default function ProjectsLivePage() {
     return () => source.close();
   }, [projectId]);
 
+  async function createProject(event: FormEvent) {
+    event.preventDefault();
+    if (!name.trim()) return;
+    const response = await apiFetch('/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name.trim(), ...(member.trim() ? { members: [member.trim()] } : {}) }),
+    });
+    if (!response.ok) {
+      setMessage('Could not create the project.');
+      return;
+    }
+    const project = await response.json() as Project;
+    setProjects((old) => [project, ...old]);
+    setProjectId(project._id);
+    setName('');
+    setMember('');
+    setMessage('');
+  }
+
   async function postComment() {
     if (!projectId || !body.trim()) return;
     const response = await apiFetch('/comments', {
@@ -51,15 +77,22 @@ export default function ProjectsLivePage() {
       return;
     }
     setBody('');
+    setMessage('');
   }
 
   return (
     <>
       <h1>Live project comments</h1>
       <p><span className="tag">CSR + SSE</span> {message || 'Comments update live as they are created.'}</p>
-      {!getToken() ? (
-        <section className="card">Log in first</section>
+      {!loggedIn ? (
+        <section className="card"><Link href="/login">Log in</Link> first</section>
       ) : (
+        <>
+        <form className="card" onSubmit={createProject}>
+          <input value={name} onChange={(event) => setName(event.target.value)} placeholder="New project name" aria-label="Project name" maxLength={120} required />
+          <input type="email" value={member} onChange={(event) => setMember(event.target.value)} placeholder="Member email (optional)" aria-label="Member email" />
+          <button type="submit">Create project</button>
+        </form>
         <section className="card">
           <label>Project&nbsp;
             <select value={projectId} onChange={(event) => setProjectId(event.target.value)}>
@@ -83,6 +116,7 @@ export default function ProjectsLivePage() {
           />
           <button onClick={postComment}>Post comment</button>
         </section>
+        </>
       )}
     </>
   );

@@ -16,3 +16,5 @@ export class Message {
 export const MessageSchema = SchemaFactory.createForClass(Message);
 // History and long-poll queries are always "messages of one channel, ordered by time".
 MessageSchema.index({ channelId: 1, createdAt: 1 });
+// Spam limit: "how many messages did this user send in the last few seconds".
+MessageSchema.index({ senderId: 1, createdAt: -1 });

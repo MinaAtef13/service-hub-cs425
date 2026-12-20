@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { EventEmitter } from 'node:events';
 import { Model, Types } from 'mongoose';
@@ -11,6 +11,10 @@ import { ProjectsClient } from './projects.client';
 /** How long one long-poll request may stay open, and how often it re-checks MongoDB. */
 export const POLL_TIMEOUT_MS = 25_000;
 const POLL_INTERVAL_MS = 1_000;
+
+/** Spam limit: one user may send at most SEND_LIMIT messages (in all channels) per SEND_WINDOW_MS. */
+export const SEND_LIMIT = 5;
+export const SEND_WINDOW_MS = 10_000;
 
 /** Shape returned by GET /chat/channels. */
 export interface ChannelSummary {
@@ -97,9 +101,25 @@ export class ChatService {
 
   async send(channelId: string, dto: SendMessageDto, senderId: string) {
     await this.requireChannel(channelId);
+    await this.checkSpamLimit(senderId);
     const message = await this.messages.create({ channelId, senderId, body: dto.body.trim() });
     this.newMessages.emit(channelId, message);
     return message;
+  }
+
+  /**
+   * Refuses with 429 when the user already sent SEND_LIMIT messages in the last SEND_WINDOW_MS.
+   * Counted in MongoDB, not in memory, so it holds across every copy of the service on Vercel.
+   */
+  private async checkSpamLimit(senderId: string) {
+    const since = new Date(Date.now() - SEND_WINDOW_MS);
+    const recent = await this.messages.countDocuments({ senderId, createdAt: { $gte: since } }).exec();
+    if (recent >= SEND_LIMIT) {
+      throw new HttpException(
+        `You are sending messages too fast: at most ${SEND_LIMIT} messages every ${SEND_WINDOW_MS / 1000} seconds. Wait a few seconds and try again.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
   }
 
   /**

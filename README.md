@@ -33,4 +33,4 @@ Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 | A service's health | https://service-hub-cs425-one.vercel.app/api/<service>/public/health |
 | Tasks (Render, WebSockets) | https://service-hub-cs425.onrender.com/tasks/public/health |
 
-The frontend, gateway, auth and every other service run on Vercel (`vercel.json`). The tasks service runs on Render because of its WebSocket server. Both redeploy automatically on every push to `main`. Render's free plan sleeps after 15 idle minutes, so open the site a minute before a demo.
+The frontend, gateway, auth and most services run in one Vercel project (`vercel.json`). polls, votes, timelogs and reports each have their own Vercel project (`https://service-hub-<service>.vercel.app`) because the free plan allows 12 functions per deployment; the gateway reaches them through `<NAME>_URL`. The tasks service runs on Render because of its WebSocket server. Every push to `main` redeploys what changed. Render's free plan sleeps after 15 idle minutes, so open the site a minute before a demo.

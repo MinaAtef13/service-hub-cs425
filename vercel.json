@@ -3,6 +3,8 @@
   "services": {
     "auth": { "root": "apps/auth", "framework": "nestjs" },
     "notifications": { "root": "apps/notifications", "framework": "nestjs" },
+    "meetings": { "root": "apps/meetings", "framework": "nestjs" },
+    "webhooks": { "root": "apps/webhooks", "framework": "nestjs" },
     "projects": { "root": "apps/projects", "framework": "nestjs" },
     "comments": { "root": "apps/comments", "framework": "nestjs" },
     "gateway": {
@@ -11,6 +13,8 @@
       "bindings": [
         { "type": "service", "service": "auth", "format": "url", "env": "AUTH_URL" },
         { "type": "service", "service": "notifications", "format": "url", "env": "NOTIFICATIONS_URL" },
+        { "type": "service", "service": "meetings", "format": "url", "env": "MEETINGS_URL" },
+        { "type": "service", "service": "webhooks", "format": "url", "env": "WEBHOOKS_URL" },
         { "type": "service", "service": "projects", "format": "url", "env": "PROJECTS_URL" },
         { "type": "service", "service": "comments", "format": "url", "env": "COMMENTS_URL" }
       ]

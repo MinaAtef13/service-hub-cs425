@@ -60,6 +60,12 @@ All routes except `/public/*` need `Authorization: Bearer <token>` (get one from
 | POST | `/chat/channels/:id/messages` | send `{ body }` (max 1000 chars); `senderId` = the token's email; spam limit 5 messages per 10 s per user |
 | GET | `/chat/channels/:id/messages/poll?after=<ISO date>` | **long poll**: waits up to 25 s for messages newer than `after` |
 | GET | `/chat/channels/:id/online` | members of this channel who are online (asks the presence service) |
+| GET | `/chat/me` | `{ email, admin }`: the live page shows the admin tools when `admin` is true |
+| GET | `/chat/channels/:id/moderation` | **admin only**: `{ muted: [{ email, until }], kicked: [email] }` |
+| POST | `/chat/channels/:id/mute` | **admin only**: `{ email, minutes }` (1–1440): the user can read but not send here until then |
+| POST | `/chat/channels/:id/unmute` | **admin only**: `{ email }` |
+| POST | `/chat/channels/:id/kick` | **admin only**: `{ email }`: the user can no longer see, read, poll or send in this channel |
+| POST | `/chat/channels/:id/unkick` | **admin only**: `{ email }`: lets the user back in |
 
 **GET /chat/public/health** → `200`
 ```json
@@ -138,6 +144,15 @@ Errors: `400` empty body or more than 1000 characters · `429` spam limit (below
 ```
 and is not saved; the live page shows that text and keeps what was typed. The count is a MongoDB query on the user's recent messages (index `{ senderId: 1, createdAt: -1 }`), not a counter in memory, so it holds across every copy of the service on Vercel.
 
+**Chat admin: mute and kick.** The chat has one hard-coded admin, **`max@msa.com`** (list in `apps/chat/src/admin.ts`). Max logs in like everyone else (Auth Service demo login); only the chat gives him extra rights, and only these two:
+
+| Action | Effect on the user, in that one channel | What the user gets |
+|---|---|---|
+| **mute** for N minutes | can still read, cannot send; ends by itself | `403` "A chat admin muted you in this channel. You can write again in N minute(s)." |
+| **kick** | channel disappears from their list; history, poll, online and send all refused; an open long poll ends at once | `403` "You were removed from this channel by a chat admin" |
+
+Everyone else calling the moderation routes gets `403 {"message":"Only a chat admin can do this"}` (`ChatAdminGuard`). An admin cannot be muted or kicked (`400`). Emails are compared lower-cased. On `/chat/live`, Max sees an **Admin tools** box under the messages (user email with suggestions, duration, Mute, Kick, and the lists of muted and kicked users with Unmute / Let back in).
+
 **GET /chat/channels/6b27e7a8aca601683323b30e/messages/poll?after=2026-12-20T14:35:35.000Z**
 → `200` as soon as a newer message exists (here after ~1.5 s):
 ```json
@@ -200,6 +215,8 @@ A user who never sent a heartbeat: `{ "email": "nobody@example.com", "online": f
 | `channels` | `name` | string | required, max 80 |
 | | `projectId` | string \| null | unique among channels that have one (one channel per project) |
 | | `createdBy` | string | email from the token |
+| | `muted` | `[{ email, until }]` | set by a chat admin, default `[]` |
+| | `kicked` | string[] | lower-cased emails, set by a chat admin, default `[]` |
 | | `createdAt` | Date | set automatically |
 | `messages` | `channelId` | ObjectId → channels | required |
 | | `senderId` | string | email from the token |
@@ -296,7 +313,7 @@ Every page shows its rendering method in a tag, and every server-side fetch hand
 | Global pipe | `ValidationPipe({ whitelist: true, transform: true })` in `main.ts` | same, in `main.ts` |
 | Custom pipes | `parse.pipe.ts`: `ParseObjectIdPipe` (channel ids → 400 if invalid), `ParseLimitPipe` (`?limit` 1–200, default 50), `ParseAfterDatePipe` (`?after` → `Date`, 400 if invalid) | `parse-email.pipe.ts`: `ParseEmailPipe` (decodes, trims, lower-cases, 400 if not an email) |
 | Interceptor | `response-time.interceptor.ts`: logs every request and sets `X-Response-Time` (shows how long a long poll was held) | `caller-log.interceptor.ts`: logs the caller (`X-Caller-Service`, e.g. `from=chat`) and duration, sets `X-Response-Time` |
-| Guard | `jwt-auth.guard.ts`: verifies the bearer JWT with `JWT_SECRET`, sets `request.user = { id, email, role }`; `@Public()` (`public.decorator.ts`) opens `/public/*` | same idea, own implementation in `apps/presence/src/jwt-auth.guard.ts` + `public.decorator.ts` |
+| Guard | `jwt-auth.guard.ts`: verifies the bearer JWT with `JWT_SECRET`, sets `request.user = { id, email, role }`; `@Public()` (`public.decorator.ts`) opens `/public/*`; `chat-admin.guard.ts`: `ChatAdminGuard` lets only chat admins (`admin.ts`) use the mute / kick routes (403 otherwise) | same idea, own implementation in `apps/presence/src/jwt-auth.guard.ts` + `public.decorator.ts` |
 | Schemas | `channel.schema.ts`, `message.schema.ts` | `presence.schema.ts` |
 | HTTP clients | `projects.client.ts` (teammate integration), `presence.client.ts` | – |
 

@@ -1,6 +1,7 @@
 import './styles.css';
 import Link from 'next/link';
 import { MEMBERS } from '../lib/members';
+import AuthLink from './auth-link';
 
 export const metadata = { title: 'ServiceHub', description: 'CS425 service-oriented team collaboration system' };
 
@@ -14,7 +15,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {MEMBERS.map((m) => (
               <Link key={m.area} href={`/${m.area}`}>{m.title.split(' & ')[0]}</Link>
             ))}
-            <Link href="/login" className="login">Login</Link>
+            <AuthLink />
           </nav>
         </header>
         <main>{children}</main>

@@ -8,6 +8,9 @@
 
 export const TOKEN_KEY = 'servicehub_token';
 
+/** Fired in this tab when the user logs in or out, so the header can update. */
+export const AUTH_EVENT = 'servicehub-auth';
+
 /** Gateway base URL used in the browser. Same-origin "/api" in production (Vercel rewrites). */
 export const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || '/api';
 
@@ -27,11 +30,13 @@ export function getToken(): string {
 export function saveToken(token: string) {
   window.localStorage.setItem(TOKEN_KEY, token);
   document.cookie = `${TOKEN_KEY}=${encodeURIComponent(token)}; path=/; max-age=86400; samesite=lax`;
+  window.dispatchEvent(new Event(AUTH_EVENT));
 }
 
 export function clearToken() {
   window.localStorage.removeItem(TOKEN_KEY);
   document.cookie = `${TOKEN_KEY}=; path=/; max-age=0`;
+  window.dispatchEvent(new Event(AUTH_EVENT));
 }
 
 /** Browser-side fetch through the gateway with the saved bearer token. */

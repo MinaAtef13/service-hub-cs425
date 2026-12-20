@@ -8,9 +8,24 @@ import { apiFetch, getToken } from '../../../lib/api';
 type Channel = { _id: string; name: string; projectId: string | null; createdBy: string; messageCount: number };
 type Message = { _id: string; channelId: string; senderId: string; body: string; createdAt: string };
 type Online = { channelId: string; presenceAvailable: boolean; online: { email: string; lastSeen: string }[] };
+type Project = { _id: string; name: string };
 
 const HEARTBEAT_MS = 20_000;
+const MONGO_ID = /^[a-f\d]{24}$/i;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Turns `Error: 400 : {"message":[...]}` from apiFetch into the server's readable message. */
+function errorText(error: unknown) {
+  const text = String(error);
+  const json = text.indexOf('{');
+  if (json < 0) return text;
+  try {
+    const message = (JSON.parse(text.slice(json)) as { message?: string | string[] }).message;
+    return Array.isArray(message) ? message.join(', ') : message || text;
+  } catch {
+    return text;
+  }
+}
 
 /** Adds new messages, skipping ones we already have (our own send + the poll can both deliver it). */
 function merge(old: Message[], incoming: Message[]) {
@@ -29,6 +44,8 @@ export default function LiveChat() {
   const [body, setBody] = useState('');
   const [newName, setNewName] = useState('');
   const [newProjectId, setNewProjectId] = useState('');
+  // null = the Projects Service could not be reached: fall back to typing the id.
+  const [projects, setProjects] = useState<Project[] | null>([]);
   const [note, setNote] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -42,7 +59,10 @@ export default function LiveChat() {
   useEffect(() => {
     const hasToken = !!getToken();
     setLoggedIn(hasToken);
-    if (hasToken) loadChannels().catch((e) => setNote(String(e)));
+    if (!hasToken) return;
+    loadChannels().catch((e) => setNote(errorText(e)));
+    // Projects to link a channel to (teammate's Projects Service, through the gateway).
+    apiFetch<Project[]>('/projects').then(setProjects).catch(() => setProjects(null));
   }, [loadChannels]);
 
   // Presence heartbeat every 20 s while this page is open, and refresh "online in this channel".
@@ -78,7 +98,7 @@ export default function LiveChat() {
         setMessages(history);
         if (history.length) after = history[history.length - 1].createdAt;
       } catch (e) {
-        if (mounted) setNote(String(e));
+        if (mounted) setNote(errorText(e));
       }
 
       // The real-time loop: each request waits on the server until there is something newer than `after`.
@@ -124,14 +144,19 @@ export default function LiveChat() {
       setMessages((old) => merge(old, [saved]));
       setBody('');
     } catch (e) {
-      setNote(String(e));
+      setNote(errorText(e));
     }
   }
 
   async function createChannel(event: React.FormEvent) {
     event.preventDefault();
+    const projectId = newProjectId.trim();
+    if (projectId && !MONGO_ID.test(projectId)) {
+      setNote('A project id is 24 characters (0-9, a-f). Leave it empty to create a normal channel.');
+      return;
+    }
     try {
-      const payload = newProjectId.trim() ? { projectId: newProjectId.trim() } : { name: newName.trim() };
+      const payload = projectId ? { projectId } : { name: newName.trim() };
       const created = await apiFetch<Channel>('/chat/channels', { method: 'POST', body: JSON.stringify(payload) });
       setNewName('');
       setNewProjectId('');
@@ -139,7 +164,7 @@ export default function LiveChat() {
       await loadChannels();
       setActiveId(created._id);
     } catch (e) {
-      setNote(String(e));
+      setNote(errorText(e));
     }
   }
 
@@ -184,7 +209,22 @@ export default function LiveChat() {
             <h2>New channel</h2>
             <input style={{ width: '100%', margin: '.25rem 0' }} placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} disabled={!!newProjectId} />
             <p className="muted" style={{ margin: '.25rem' }}>or link a project (name comes from the Projects Service):</p>
-            <input style={{ width: '100%', margin: '.25rem 0' }} placeholder="Project id" value={newProjectId} onChange={(e) => setNewProjectId(e.target.value)} />
+            {projects === null ? (
+              // Projects Service unreachable: let the user paste an id instead.
+              <input style={{ width: '100%', margin: '.25rem 0' }} placeholder="Project id (24 characters)" value={newProjectId} onChange={(e) => setNewProjectId(e.target.value)} />
+            ) : (
+              <select style={{ width: '100%', margin: '.25rem 0' }} value={newProjectId} onChange={(e) => setNewProjectId(e.target.value)}>
+                <option value="">{projects.length ? 'No project (normal channel)' : 'No projects yet'}</option>
+                {projects.map((p) => {
+                  const taken = channels.some((c) => c.projectId === p._id);
+                  return (
+                    <option key={p._id} value={p._id} disabled={taken}>
+                      {p.name}{taken ? ' (already has a channel)' : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            )}
             <button type="submit" disabled={!newName.trim() && !newProjectId.trim()}>Create</button>
           </form>
         </aside>

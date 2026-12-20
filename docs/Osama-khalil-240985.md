@@ -79,6 +79,8 @@ Response:
 [{"_id":"64c000000000000000000010","userId":"student@example.com","taskId":"64c000000000000000000001","taskTitle":"Build gateway","startedAt":"2026-12-20T18:00:00.000Z","endedAt":"2026-12-20T19:00:00.000Z","durationSeconds":3600}]
 ```
 
+Without `userId`, a normal browser or board request shows only the authenticated user's entries. Reports call `GET /timelogs?all=true&from=...&to=...` (or identify themselves with `X-Caller-Service: reports`) to include every user's entries in the date range.
+
 **Active timers**
 
 Request: `GET /api/timelogs/active`
@@ -226,11 +228,13 @@ The reports service calls its own timelogs service at `{TIMELOGS_URL}/timelogs`,
 
 ## 9. Deployment
 
-The deployment platform is Vercel using `vercel.json`. The services are:
+The platform is Vercel. Timelogs and Reports are separate Vercel projects; the main frontend and gateway are also separate from the two services.
 
-- Frontend: production URL from the repository README
-- Timelogs: Vercel service, exposed through the gateway at `/api/timelogs`
-- Reports: Vercel service, exposed through the gateway at `/api/reports`
+- Frontend: https://service-hub-cs425-one.vercel.app/timelogs
+- Timelogs direct health URL: https://service-hub-timelogs.vercel.app/timelogs/public/health
+- Reports direct health URL: https://service-hub-reports.vercel.app/reports/public/health
+- Timelogs through the gateway: https://service-hub-cs425-one.vercel.app/api/timelogs/public/health
+- Reports through the gateway: https://service-hub-cs425-one.vercel.app/api/reports/public/health
 
 Environment variable names used by the services:
 
@@ -265,4 +269,12 @@ Database names: `timelogs` and `reports`.
 7. Build web: `npm run build -w @service-hub/web`
 8. Test rendering: `npm test -w @service-hub/web`
 
-Screenshots should be placed in `docs/screenshots/Osama-khalil-240985/`. Required evidence: the four timelogs pages, the real-time board in two browser windows, and the successful and failed Tasks Service integration cases.
+Screenshots are stored in `docs/screenshots/Osama-khalil-240985/`:
+
+- [SSG overview](screenshots/Osama-khalil-240985/timelogs-overview-ssg.png)
+- [CSR live timers](screenshots/Osama-khalil-240985/timelogs-live-csr.png)
+- [SSR weekly board](screenshots/Osama-khalil-240985/timelogs-board-ssr.png)
+- [ISR statistics](screenshots/Osama-khalil-240985/timelogs-stats-isr.png)
+- [Working-now board in two browser windows](screenshots/Osama-khalil-240985/timelogs-live-two-windows.png)
+- [Timer started on a real task](screenshots/Osama-khalil-240985/timelogs-real-task.png)
+- [Unknown task rejected](screenshots/Osama-khalil-240985/timelogs-unknown-task-error.png)

@@ -30,8 +30,20 @@ export class TimelogsController {
   }
 
   @Get()
-  list(@Req() request: any, @Query('userId') userId?: string, @Query('from') from?: string, @Query('to') to?: string) {
-    return this.service.list({ userId: userId || request.user.email, from, to });
+  list(
+    @Req() request: any,
+    @Headers('x-caller-service') callerService?: string,
+    @Query('userId') userId?: string,
+    @Query('all') all?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    const includeAllUsers = all === 'true' || callerService === 'reports';
+    return this.service.list({
+      userId: includeAllUsers ? undefined : (userId || request.user.email),
+      from,
+      to,
+    });
   }
 
   @Get('active')

@@ -18,7 +18,7 @@ export class ReportsService {
     const timelogsUrl = process.env.TIMELOGS_URL || 'http://localhost:3021';
     let entries: TimelogEntry[];
     try {
-      const response = await fetch(`${timelogsUrl}/timelogs?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, {
+      const response = await fetch(`${timelogsUrl}/timelogs?all=true&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, {
         headers: {
           ...(authorization ? { Authorization: authorization } : {}),
           'X-Caller-Service': 'reports',

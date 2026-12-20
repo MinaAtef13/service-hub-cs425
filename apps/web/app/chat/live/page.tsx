@@ -47,6 +47,8 @@ export default function LiveChat() {
   // null = the Projects Service could not be reached: fall back to typing the id.
   const [projects, setProjects] = useState<Project[] | null>([]);
   const [note, setNote] = useState('');
+  // Shown right under the message box (e.g. the 429 spam-limit message), cleared when typing again.
+  const [sendError, setSendError] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
 
   const loadChannels = useCallback(async () => {
@@ -143,8 +145,10 @@ export default function LiveChat() {
       const saved = await apiFetch<Message>(`/chat/channels/${activeId}/messages`, { method: 'POST', body: JSON.stringify({ body }) });
       setMessages((old) => merge(old, [saved]));
       setBody('');
+      setSendError('');
     } catch (e) {
-      setNote(errorText(e));
+      // The typed text is kept, so nothing is lost when the message is refused.
+      setSendError(errorText(e));
     }
   }
 
@@ -251,10 +255,11 @@ export default function LiveChat() {
           </div>
           {active && (
             <form onSubmit={send} style={{ display: 'flex', gap: '.5rem', marginTop: '.5rem' }}>
-              <input style={{ flex: 1 }} placeholder="Message" maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
+              <input style={{ flex: 1 }} placeholder="Message" maxLength={1000} value={body} onChange={(e) => { setBody(e.target.value); setSendError(''); }} />
               <button type="submit">Send</button>
             </form>
           )}
+          {sendError && <p role="alert" style={{ color: '#b42318', margin: '.5rem 0 0' }}>{sendError}</p>}
         </section>
       </div>
     </>

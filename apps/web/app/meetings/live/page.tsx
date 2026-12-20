@@ -43,6 +43,7 @@ export default function LiveMeetings() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [inbox, setInbox] = useState<InboxEntry[]>([]);
   const [message, setMessage] = useState('');
+  const [hasToken, setHasToken] = useState(false);
   const [secret, setSecret] = useState('');
   const [title, setTitle] = useState('');
   const [startsAt, setStartsAt] = useState('');
@@ -83,7 +84,9 @@ export default function LiveMeetings() {
   }
 
   useEffect(() => {
-    if (!getToken()) {
+    const token = getToken();
+    setHasToken(Boolean(token));
+    if (!token) {
       setMessage('Log in first (top right).');
       return;
     }
@@ -159,7 +162,7 @@ export default function LiveMeetings() {
       <p>
         <span className="tag">CSR + Webhooks</span> {message}
       </p>
-      {!getToken() ? (
+      {!hasToken ? (
         <section className="card">
           <h2>Log in first</h2>
           <p>Saved login data is required to call the protected APIs.</p>

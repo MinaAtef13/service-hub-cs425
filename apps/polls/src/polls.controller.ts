@@ -48,6 +48,6 @@ export class PollsController {
 
   @Patch(':id/close')
   close(@Param('id', ParseObjectIdPipe) id: string, @Req() req: AuthedRequest) {
-    return this.service.close(id, req.user.email);
+    return this.service.close(id, req.user.email, req.headers.authorization);
   }
 }

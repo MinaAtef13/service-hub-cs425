@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { NotificationsClient } from './notifications.client';
 import { Poll, PollSchema } from './poll.schema';
 import { PollsController } from './polls.controller';
 import { PollsService } from './polls.service';
+import { VotesClient } from './votes.client';
 
 @Module({
   imports: [
@@ -10,6 +12,6 @@ import { PollsService } from './polls.service';
     MongooseModule.forFeature([{ name: Poll.name, schema: PollSchema }]),
   ],
   controllers: [PollsController],
-  providers: [PollsService],
+  providers: [PollsService, VotesClient, NotificationsClient],
 })
 export class AppModule {}

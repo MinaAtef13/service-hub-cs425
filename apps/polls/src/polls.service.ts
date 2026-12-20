@@ -2,11 +2,17 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreatePollDto, ListPollsQuery } from './dto';
+import { NotificationsClient } from './notifications.client';
 import { Poll, PollDocument } from './poll.schema';
+import { PollResults, VotesClient } from './votes.client';
 
 @Injectable()
 export class PollsService {
-  constructor(@InjectModel(Poll.name) private readonly polls: Model<PollDocument>) {}
+  constructor(
+    @InjectModel(Poll.name) private readonly polls: Model<PollDocument>,
+    private readonly votes: VotesClient,
+    private readonly notifications: NotificationsClient,
+  ) {}
 
   list(query: ListPollsQuery, userEmail: string) {
     const filter: Record<string, unknown> = {};
@@ -33,14 +39,39 @@ export class PollsService {
     });
   }
 
-  /** Marks the poll closed. Only its creator may close it, and only once. */
-  async close(id: string, userEmail: string) {
+  /**
+   * Closes the poll (only its creator, only once), then:
+   *   1. gets the final tally from the votes service
+   *   2. picks the winner
+   *   3. notifies the creator through the Notifications Service (MinaAtef13)
+   * Steps 1 and 3 are best effort: if a service is down the poll is still closed.
+   */
+  async close(id: string, userEmail: string, authorization?: string) {
     const poll = await this.get(id);
     if (poll.createdBy !== userEmail) throw new ForbiddenException('Only the creator of the poll can close it');
     if (poll.status === 'closed') throw new ConflictException('Poll is already closed');
     poll.status = 'closed';
     poll.closedAt = new Date();
-    return poll.save();
+    await poll.save();
+
+    const results = await this.votes.results(id, authorization);
+    const winner = this.pickWinner(poll, results);
+    const message = `Poll '${poll.question}' closed. Winner: ${winner.text} (${winner.votes} votes)`;
+    const notified = await this.notifications.send(
+      { recipientId: poll.createdBy, message: message.slice(0, 300), source: 'polls', link: `/polls/live?pollId=${id}` },
+      authorization,
+    );
+    return { poll, results, winner, notified };
+  }
+
+  /** Option with the most votes. A tie lists every tied option; no votes gives "no votes". */
+  private pickWinner(poll: Poll, results: PollResults | null) {
+    if (!results) return { optionIds: [] as string[], text: 'unknown (votes service unavailable)', votes: 0 };
+    const best = Math.max(0, ...poll.options.map((o) => results.totals[o.id] ?? 0));
+    if (best === 0) return { optionIds: [] as string[], text: 'no votes', votes: 0 };
+    const top = poll.options.filter((o) => (results.totals[o.id] ?? 0) === best);
+    const text = top.map((o) => o.text).join(' / ') + (top.length > 1 ? ' (tie)' : '');
+    return { optionIds: top.map((o) => o.id), text, votes: best };
   }
 
   /** Open polls with only the fields the public SSG/ISR pages need. */

@@ -11,6 +11,8 @@
     "presence": { "root": "apps/presence", "framework": "nestjs" },
     "documents": { "root": "apps/documents", "framework": "nestjs" },
     "activity": { "root": "apps/activity", "framework": "nestjs" },
+    "polls": { "root": "apps/polls", "framework": "nestjs" },
+    "votes": { "root": "apps/votes", "framework": "nestjs" },
     "gateway": {
       "root": "apps/gateway",
       "framework": "nestjs",
@@ -24,7 +26,9 @@
         { "type": "service", "service": "chat", "format": "url", "env": "CHAT_URL" },
         { "type": "service", "service": "presence", "format": "url", "env": "PRESENCE_URL" },
         { "type": "service", "service": "documents", "format": "url", "env": "DOCUMENTS_URL" },
-        { "type": "service", "service": "activity", "format": "url", "env": "ACTIVITY_URL" }
+        { "type": "service", "service": "activity", "format": "url", "env": "ACTIVITY_URL" },
+        { "type": "service", "service": "polls", "format": "url", "env": "POLLS_URL" },
+        { "type": "service", "service": "votes", "format": "url", "env": "VOTES_URL" }
       ]
     },
     "web": { "root": "apps/web", "framework": "nextjs" }

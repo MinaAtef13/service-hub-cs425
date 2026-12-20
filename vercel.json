@@ -9,6 +9,8 @@
     "comments": { "root": "apps/comments", "framework": "nestjs" },
     "chat": { "root": "apps/chat", "framework": "nestjs" },
     "presence": { "root": "apps/presence", "framework": "nestjs" },
+    "documents": { "root": "apps/documents", "framework": "nestjs" },
+    "activity": { "root": "apps/activity", "framework": "nestjs" },
     "gateway": {
       "root": "apps/gateway",
       "framework": "nestjs",
@@ -20,7 +22,9 @@
         { "type": "service", "service": "projects", "format": "url", "env": "PROJECTS_URL" },
         { "type": "service", "service": "comments", "format": "url", "env": "COMMENTS_URL" },
         { "type": "service", "service": "chat", "format": "url", "env": "CHAT_URL" },
-        { "type": "service", "service": "presence", "format": "url", "env": "PRESENCE_URL" }
+        { "type": "service", "service": "presence", "format": "url", "env": "PRESENCE_URL" },
+        { "type": "service", "service": "documents", "format": "url", "env": "DOCUMENTS_URL" },
+        { "type": "service", "service": "activity", "format": "url", "env": "ACTIVITY_URL" }
       ]
     },
     "web": { "root": "apps/web", "framework": "nextjs" }

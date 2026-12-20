@@ -57,7 +57,7 @@ All routes except `/public/*` need `Authorization: Bearer <token>` (get one from
 | GET | `/chat/channels` | list channels, newest first, each with its message count and last message |
 | POST | `/chat/channels` | create a channel `{ name }` or `{ projectId }` (name then comes from the Projects Service) |
 | GET | `/chat/channels/:id/messages?limit=50` | message history (newest `limit`, returned oldest → newest; 1–200, default 50) |
-| POST | `/chat/channels/:id/messages` | send `{ body }` (max 1000 chars); `senderId` = the token's email |
+| POST | `/chat/channels/:id/messages` | send `{ body }` (max 1000 chars); `senderId` = the token's email; spam limit 5 messages per 10 s per user |
 | GET | `/chat/channels/:id/messages/poll?after=<ISO date>` | **long poll**: waits up to 25 s for messages newer than `after` |
 | GET | `/chat/channels/:id/online` | members of this channel who are online (asks the presence service) |
 
@@ -130,7 +130,13 @@ Errors: `400` bad channel id or `limit` outside 1–200 · `404 {"message":"Chan
 ```json
 { "_id": "6b27e84faca601683323b487", "channelId": "6b27e7a8aca601683323b30e", "senderId": "alice@example.com", "body": "Reply from window 2 - arrived without a reload", "createdAt": "2026-12-20T14:38:07.263Z", "__v": 0 }
 ```
-Errors: `400` empty body or more than 1000 characters.
+Errors: `400` empty body or more than 1000 characters · `429` spam limit (below).
+
+**Spam limit.** One user may send at most **5 messages every 10 seconds** (all channels together). The 6th gets
+```json
+{ "statusCode": 429, "message": "You are sending messages too fast: at most 5 messages every 10 seconds. Wait a few seconds and try again." }
+```
+and is not saved; the live page shows that text and keeps what was typed. The count is a MongoDB query on the user's recent messages (index `{ senderId: 1, createdAt: -1 }`), not a counter in memory, so it holds across every copy of the service on Vercel.
 
 **GET /chat/channels/6b27e7a8aca601683323b30e/messages/poll?after=2026-12-20T14:35:35.000Z**
 → `200` as soon as a newer message exists (here after ~1.5 s):
@@ -200,7 +206,7 @@ A user who never sent a heartbeat: `{ "email": "nobody@example.com", "online": f
 | | `body` | string | required, max 1000 |
 | | `createdAt` | Date | set automatically |
 
-Indexes: `messages { channelId: 1, createdAt: 1 }` (history and long-poll queries), `channels { projectId: 1 }` unique, partial (only string projectIds).
+Indexes: `messages { channelId: 1, createdAt: 1 }` (history and long-poll queries), `messages { senderId: 1, createdAt: -1 }` (spam limit), `channels { projectId: 1 }` unique, partial (only string projectIds).
 
 **Database `presence`** (`PRESENCE_DATABASE_URL`)
 
@@ -285,7 +291,7 @@ Every page shows its rendering method in a tag, and every server-side fetch hand
 |---|---|---|
 | Module | `apps/chat/src/app.module.ts` | `apps/presence/src/app.module.ts` |
 | Controller | `chat.controller.ts` (`ChatController`) | `presence.controller.ts` (`PresenceController`) |
-| Service | `chat.service.ts` (`ChatService`: channels, messages, long poll, stats) | `presence.service.ts` (`PresenceService`: heartbeat upsert, online window) |
+| Service | `chat.service.ts` (`ChatService`: channels, messages, spam limit → 429, long poll, stats) | `presence.service.ts` (`PresenceService`: heartbeat upsert, online window) |
 | DTOs (`class-validator`) | `dto.ts`: `CreateChannelDto` (name required unless projectId; `@IsMongoId` projectId), `SendMessageDto` (1–1000 chars) | `dto.ts`: `HeartbeatDto` (optional userAgent, max 300) |
 | Global pipe | `ValidationPipe({ whitelist: true, transform: true })` in `main.ts` | same, in `main.ts` |
 | Custom pipes | `parse.pipe.ts`: `ParseObjectIdPipe` (channel ids → 400 if invalid), `ParseLimitPipe` (`?limit` 1–200, default 50), `ParseAfterDatePipe` (`?after` → `Date`, 400 if invalid) | `parse-email.pipe.ts`: `ParseEmailPipe` (decodes, trims, lower-cases, 400 if not an email) |

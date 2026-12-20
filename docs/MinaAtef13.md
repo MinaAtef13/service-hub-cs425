@@ -132,4 +132,24 @@ Through the gateway, prefix each path with `/api` (for example `GET /api/tasks`)
 6. API check: `curl -X POST localhost:3000/api/auth/login -H 'content-type: application/json' -d '{"email":"a@b.co","password":"password"}'`, then call `/api/tasks` with the token.
 7. `npm test -w @service-hub/web` checks the rendering modes, and `npm run build` builds everything.
 
-Screenshots: `docs/screenshots/MinaAtef13/`. To add: login, live board in two windows, SSR board, ISR stats, and the project-validation error.
+### Screenshots
+
+Taken from the production site with `node scripts/capture-tasks-screenshots.mjs`.
+
+**Login (shared Auth Service):**
+![Login page after a successful login](./screenshots/MinaAtef13/login.png)
+
+**Real-time feature, WebSockets:** two users in two separate browser windows. The task created in window 1 appears in window 2 without a reload.
+![Live task board in two windows](./screenshots/MinaAtef13/tasks-live-two-windows.png)
+
+**Integration with the Projects Service:** a task for a project that does not exist is rejected with `400`.
+![Project validation error on the live board](./screenshots/MinaAtef13/tasks-project-validation-error.png)
+
+**`/tasks` (SSG):**
+![Tasks and notifications overview](./screenshots/MinaAtef13/tasks-overview-ssg.png)
+
+**`/tasks/board` (SSR):** rendered per request, with notifications sent by the meetings and polls services.
+![Server-rendered board](./screenshots/MinaAtef13/tasks-board-ssr.png)
+
+**`/tasks/stats` (ISR):**
+![Statistics page](./screenshots/MinaAtef13/tasks-stats-isr.png)

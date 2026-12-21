@@ -48,8 +48,8 @@ export class ChatController {
   }
 
   @Post('channels/:id/messages')
-  send(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: SendMessageDto, @Req() req: AuthedRequest) {
-    return this.chat.send(id, dto, req.user.email);
+  send(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: SendMessageDto, @Req() req: AuthedRequest, @Headers('authorization') authorization?: string) {
+    return this.chat.send(id, dto, req.user.email, authorization);
   }
 
   /** Long poll: stays open up to 25 s; answers 200 [messages] as soon as there are any, else 200 []. */

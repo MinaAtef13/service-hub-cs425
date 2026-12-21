@@ -1,0 +1,99 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { apiFetch, emailFromToken, errorText, getToken, readAsDataUrl } from '../../lib/api';
+
+type Post = { _id: string; authorId: string; body: string; image: string | null; likes: string[]; comments: { _id: string; authorId: string; body: string }[] };
+type Person = { id: string; email: string };
+type Friends = { friends: Person[]; incoming: Person[]; outgoing: Person[] };
+
+export default function CommunityPage() {
+  const [me, setMe] = useState('');
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [people, setPeople] = useState<Friends>({ friends: [], incoming: [], outgoing: [] });
+  const [body, setBody] = useState('');
+  const [image, setImage] = useState('');
+  const [fileKey, setFileKey] = useState(0);
+  const [comments, setComments] = useState<Record<string, string>>({});
+  const [friendEmail, setFriendEmail] = useState('');
+  const [message, setMessage] = useState('');
+
+  const load = useCallback(async () => {
+    const [newPosts, newPeople] = await Promise.all([apiFetch<Post[]>('/social/posts'), apiFetch<Friends>('/social/friends')]);
+    setPosts(newPosts);
+    setPeople(newPeople);
+  }, []);
+  useEffect(() => {
+    if (!getToken()) return setMessage('Log in first.');
+    setMe(emailFromToken(getToken()));
+    load().catch((e) => setMessage(errorText(e)));
+  }, [load]);
+
+  /** Sends one change, then reloads the page data. Returns whether it worked. */
+  async function act(path: string, method: string, payload?: object, done = '') {
+    try {
+      await apiFetch(`/social${path}`, { method, body: payload && JSON.stringify(payload) });
+      setMessage(done);
+      await load();
+      return true;
+    } catch (e) {
+      setMessage(errorText(e));
+      return false;
+    }
+  }
+
+  async function publish(event: React.FormEvent) {
+    event.preventDefault();
+    if (!(await act('/posts', 'POST', { body, ...(image ? { image } : {}) }, 'Post published.'))) return;
+    setBody('');
+    setImage('');
+    setFileKey((k) => k + 1); // clears the file input
+  }
+
+  return (
+    <>
+      <h1>Community</h1>
+      {message && <p role="status">{message}</p>}
+      {me && (
+        <>
+          <section className="card">
+            <h2>Friends</h2>
+            <form onSubmit={async (e) => { e.preventDefault(); if (await act('/friends', 'POST', { email: friendEmail }, 'Friend request sent.')) setFriendEmail(''); }}>
+              <input type="email" placeholder="Friend's email" value={friendEmail} onChange={(e) => setFriendEmail(e.target.value)} required />
+              <button type="submit">Send request</button>
+            </form>
+            {people.incoming.map((p) => (
+              <div className="item" key={p.id} data-testid="incoming">{p.email} wants to connect{' '}
+                <button className="small" onClick={() => void act(`/friends/${p.id}/accept`, 'POST')}>Accept</button>
+                <button className="small" onClick={() => void act(`/friends/${p.id}`, 'DELETE')}>Reject</button>
+              </div>
+            ))}
+            {people.outgoing.map((p) => <div className="item" key={p.id} data-testid="outgoing">{p.email} <span className="muted">pending</span></div>)}
+            {people.friends.map((p) => <div className="item" key={p.id} data-testid="friend">{p.email} <span className="tag">friend</span></div>)}
+          </section>
+          <form className="card" onSubmit={publish}>
+            <h2>New post</h2>
+            <input placeholder="What is new?" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} required />
+            <input key={fileKey} type="file" data-testid="post-file" accept="image/png,image/jpeg,image/gif"
+              onChange={async (e) => { const file = e.target.files?.[0]; setImage(file ? await readAsDataUrl(file) : ''); }} />
+            <button type="submit">Publish</button>
+          </form>
+          {posts.map((p) => (
+            <section className="card" key={p._id} data-testid="post">
+              <b>{p.authorId}</b>
+              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{p.body}</p>
+              {p.image && <p><img src={p.image} alt="Attached to the post" style={{ maxWidth: '100%', maxHeight: 320 }} /></p>}
+              <button className="small" data-testid="like" onClick={() => void act(`/posts/${p._id}/like`, 'POST')}>{p.likes.includes(me) ? 'Unlike' : 'Like'} ({p.likes.length})</button>
+              {p.authorId === me && <button className="small" onClick={() => void act(`/posts/${p._id}`, 'DELETE', undefined, 'Post deleted.')}>Delete</button>}
+              {p.comments.map((c) => <div className="item" key={c._id} data-testid="comment"><b>{c.authorId}</b> {c.body}</div>)}
+              <form onSubmit={async (e) => { e.preventDefault(); if (await act(`/posts/${p._id}/comments`, 'POST', { body: comments[p._id] })) setComments({ ...comments, [p._id]: '' }); }}>
+                <input placeholder="Write a comment" maxLength={500} value={comments[p._id] || ''} onChange={(e) => setComments({ ...comments, [p._id]: e.target.value })} required />
+                <button type="submit" className="small">Comment</button>
+              </form>
+            </section>
+          ))}
+        </>
+      )}
+    </>
+  );
+}

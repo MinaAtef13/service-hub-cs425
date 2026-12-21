@@ -46,8 +46,46 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
   const response = await fetch(`${GATEWAY_URL}${path}`, { ...init, headers });
+  if (response.status === 401 && token) {
+    // Session timeout: the saved token is no longer valid, so ask for a new login.
+    clearToken();
+    window.location.assign('/login?expired=1');
+  }
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${await response.text()}`);
   return (await response.json()) as T;
+}
+
+/** The server's readable message from an error thrown by apiFetch. */
+export function errorText(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  try {
+    const { message } = JSON.parse(text.slice(text.indexOf('{'))) as { message?: string | string[] };
+    return Array.isArray(message) ? message.join(', ') : message || text;
+  } catch {
+    return text;
+  }
+}
+
+/** Email inside a JWT (display only: the services verify the signature themselves). */
+export function emailFromToken(token: string): string {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(part)) as { email?: string }).email || '';
+  } catch {
+    return '';
+  }
+}
+
+export const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/** Reads a chosen file as a data URL, the form in which pictures are uploaded. */
+export function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read the file'));
+    reader.readAsDataURL(file);
+  });
 }
 
 /** URL for an EventSource (SSE) connection; the token travels as ?access_token=. */

@@ -5,6 +5,7 @@ import { ChatAdminGuard } from './chat-admin.guard';
 import { ChatController } from './chat.controller';
 import { ChatService } from './chat.service';
 import { Message, MessageSchema } from './message.schema';
+import { NotificationsClient } from './notifications.client';
 import { PresenceClient } from './presence.client';
 import { ProjectsClient } from './projects.client';
 import { ResponseTimeInterceptor } from './response-time.interceptor';
@@ -19,6 +20,6 @@ import { ResponseTimeInterceptor } from './response-time.interceptor';
     ]),
   ],
   controllers: [ChatController],
-  providers: [ChatService, ProjectsClient, PresenceClient, ResponseTimeInterceptor, ChatAdminGuard],
+  providers: [ChatService, ProjectsClient, PresenceClient, NotificationsClient, ResponseTimeInterceptor, ChatAdminGuard],
 })
 export class AppModule {}

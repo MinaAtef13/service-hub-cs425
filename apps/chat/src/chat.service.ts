@@ -6,6 +6,7 @@ import { isChatAdmin } from './admin';
 import { Channel, ChannelDocument, Mute } from './channel.schema';
 import { CreateChannelDto, SendMessageDto } from './dto';
 import { Message, MessageDocument } from './message.schema';
+import { NotificationsClient } from './notifications.client';
 import { PresenceClient } from './presence.client';
 import { ProjectsClient } from './projects.client';
 
@@ -45,6 +46,7 @@ export class ChatService {
     @InjectModel(Message.name) private readonly messages: Model<MessageDocument>,
     private readonly projects: ProjectsClient,
     private readonly presence: PresenceClient,
+    private readonly notifications: NotificationsClient,
   ) {}
 
   // ---------- channels ----------
@@ -111,7 +113,7 @@ export class ChatService {
     return newest.reverse();
   }
 
-  async send(channelId: string, dto: SendMessageDto, senderId: string) {
+  async send(channelId: string, dto: SendMessageDto, senderId: string, authorization?: string) {
     const channel = await this.requireAccess(channelId, senderId);
     const mute = (channel.muted ?? []).find((m) => m.email === key(senderId) && m.until.getTime() > Date.now());
     if (mute) {
@@ -121,7 +123,18 @@ export class ChatService {
     await this.checkSpamLimit(senderId);
     const message = await this.messages.create({ channelId, senderId, body: dto.body.trim() });
     this.newMessages.emit(channelId, message);
+    void this.notifyMembers(channel, senderId, authorization);
     return message;
+  }
+
+  /** Tells the other channel members (creator + everyone who wrote in it) about a new message. */
+  private async notifyMembers(channel: { _id: unknown; name: string; createdBy: string; kicked?: string[] }, senderId: string, authorization?: string) {
+    const senders = await this.messages.distinct('senderId', { channelId: channel._id }).catch(() => [] as string[]);
+    const members = new Set([channel.createdBy, ...senders]);
+    members.delete(senderId);
+    for (const email of channel.kicked ?? []) members.delete(email);
+    await Promise.all([...members].map((email) =>
+      this.notifications.notify(email, `${senderId} wrote in #${channel.name}`, '/chat/live', authorization)));
   }
 
   /**

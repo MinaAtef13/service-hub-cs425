@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
 /**
@@ -18,6 +19,8 @@ export class CreateChannelDto {
 
 /** POST /chat/channels/:id/messages */
 export class SendMessageDto {
+  // Trimmed before validation, so a message of only spaces is refused with 400 instead of failing in MongoDB.
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString() @IsNotEmpty() @MaxLength(1000) body!: string;
 }
 

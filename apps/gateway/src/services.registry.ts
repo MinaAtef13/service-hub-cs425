@@ -50,6 +50,10 @@ export const SERVICES: ServiceEntry[] = [
   // Osama-khalil-240985
   { name: 'timelogs', urlEnv: 'TIMELOGS_URL', localUrl: 'http://localhost:3021', owner: 'Osama-khalil-240985' },
   { name: 'reports', urlEnv: 'REPORTS_URL', localUrl: 'http://localhost:3022', owner: 'Osama-khalil-240985' },
+
+  // Added on the qa/missing-features branch
+  { name: 'shop', urlEnv: 'SHOP_URL', localUrl: 'http://localhost:3023', owner: 'team' },
+  { name: 'social', urlEnv: 'SOCIAL_URL', localUrl: 'http://localhost:3024', owner: 'team' },
 ];
 
 export function findService(name: string): ServiceEntry | undefined {

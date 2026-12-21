@@ -3,7 +3,7 @@ import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validat
 /** Every team service that sends notifications identifies itself with one of these. */
 export const NOTIFICATION_SOURCES = [
   'tasks', 'projects', 'comments', 'chat', 'presence', 'documents', 'activity',
-  'meetings', 'webhooks', 'polls', 'votes', 'timelogs', 'reports', 'system',
+  'meetings', 'webhooks', 'polls', 'votes', 'timelogs', 'reports', 'shop', 'social', 'system',
 ] as const;
 
 export class CreateNotificationDto {

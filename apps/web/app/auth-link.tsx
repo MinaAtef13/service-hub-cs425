@@ -2,17 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AUTH_EVENT, getToken } from '../lib/api';
-
-/** Email inside the saved JWT (display only: the services verify the signature themselves). */
-function emailFromToken(token: string): string {
-  try {
-    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return (JSON.parse(atob(part)) as { email?: string }).email || '';
-  } catch {
-    return '';
-  }
-}
+import { AUTH_EVENT, emailFromToken, getToken } from '../lib/api';
 
 /** The header's login link. It reads the token after mounting, so the static pages stay static. */
 export default function AuthLink() {

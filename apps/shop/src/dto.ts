@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsDefined, IsEmail, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
 
 export class ProductQuery {
@@ -6,6 +6,13 @@ export class ProductQuery {
   @IsOptional() @IsString() @MaxLength(50) category?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) minPrice?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) maxPrice?: number;
+  @IsOptional() @IsIn(['name', 'price_asc', 'price_desc', 'rating']) sort?: string;
+}
+const Trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+export class CouponDto { @Trim() @IsString() @IsNotEmpty() @MaxLength(30) code!: string; }
+export class ReviewDto {
+  @IsInt() @Min(1) @Max(5) rating!: number;
+  @Trim() @IsString() @IsNotEmpty() @MaxLength(500) body!: string;
 }
 export class QuantityDto { @IsInt() @Min(1) @Max(20) quantity!: number; }
 export class AddItemDto extends QuantityDto { @IsMongoId() productId!: string; }

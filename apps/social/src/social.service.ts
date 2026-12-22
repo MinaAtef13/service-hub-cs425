@@ -18,8 +18,10 @@ export class SocialService {
 
   // ---------- posts ----------
 
-  listPosts() {
-    return this.posts.find().sort({ createdAt: -1 }).limit(50).lean().exec();
+  listPosts(q?: string) {
+    // Escaped, so the text is searched as it is and cannot inject a regular expression.
+    const text = q?.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.posts.find(text ? { body: { $regex: text, $options: 'i' } } : {}).sort({ createdAt: -1 }).limit(50).lean().exec();
   }
 
   createPost(authorId: string, dto: CreatePostDto) {
@@ -61,6 +63,15 @@ export class SocialService {
     if (!post) throw new NotFoundException('Post not found');
     if (post.authorId !== userId) await this.notifications.notify(post.authorId, `${userId} commented on your post`, '/community', authorization);
     return post;
+  }
+
+  /** The writer of a comment and the author of the post can delete it. */
+  async deleteComment(id: string, commentId: string, userId: string) {
+    const post = await this.posts.findById(id).exec();
+    const comment = post?.comments.find((c) => String(c._id) === commentId);
+    if (!post || !comment) throw new NotFoundException('Comment not found');
+    if (comment.authorId !== userId && post.authorId !== userId) throw new ForbiddenException('You cannot delete this comment');
+    return this.posts.findByIdAndUpdate(id, { $pull: { comments: { _id: commentId } } }, { new: true }).exec();
   }
 
   // ---------- friends ----------

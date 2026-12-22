@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
-import { CreateCommentDto, CreatePostDto, FriendRequestDto, UpdatePostDto } from './dto';
+import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { CreateCommentDto, CreatePostDto, FriendRequestDto, PostQuery, UpdatePostDto } from './dto';
 import { JwtAuthGuard, TokenUser } from './jwt-auth.guard';
 import { ParseObjectIdPipe } from './parse-object-id.pipe';
 import { Public } from './public.decorator';
@@ -15,7 +15,7 @@ export class SocialController {
   @Public() @Get('public/health') health() { return { status: 'ok', service: 'social' }; }
   @Public() @Get('public/stats') stats() { return this.social.stats(); }
 
-  @Get('posts') list() { return this.social.listPosts(); }
+  @Get('posts') list(@Query() query: PostQuery) { return this.social.listPosts(query.q); }
   @Post('posts') create(@Req() req: AuthedRequest, @Body() dto: CreatePostDto) { return this.social.createPost(req.user.email, dto); }
 
   @Patch('posts/:id')
@@ -34,6 +34,11 @@ export class SocialController {
   @Post('posts/:id/comments')
   comment(@Req() req: AuthedRequest, @Param('id', ParseObjectIdPipe) id: string, @Body() dto: CreateCommentDto, @Headers('authorization') authorization?: string) {
     return this.social.comment(id, req.user.email, dto.body, authorization);
+  }
+
+  @Delete('posts/:id/comments/:commentId')
+  removeComment(@Req() req: AuthedRequest, @Param('id', ParseObjectIdPipe) id: string, @Param('commentId', ParseObjectIdPipe) commentId: string) {
+    return this.social.deleteComment(id, commentId, req.user.email);
   }
 
   @Get('friends') friends(@Req() req: AuthedRequest) { return this.social.friends(req.user.email); }

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Patch, Post, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { ChangePasswordDto, ForgotDto, LoginDto, ResetDto, SignupDto, UpdateProfileDto } from './dto';
+import { ChangePasswordDto, DeleteAccountDto, ForgotDto, LoginDto, ResetDto, SignupDto, UpdateProfileDto } from './dto';
 
 @Controller()
 export class AuthController {
@@ -29,6 +29,14 @@ export class AuthController {
   @Post('change-password') @HttpCode(200)
   async changePassword(@Body() dto: ChangePasswordDto, @Headers('authorization') authorization?: string) {
     return this.auth.changePassword((await this.user(authorization)).email, dto);
+  }
+
+  @Post('logout-all') @HttpCode(200)
+  async logoutAll(@Headers('authorization') authorization?: string) { return this.auth.logoutAll((await this.user(authorization)).email); }
+
+  @Post('delete-account') @HttpCode(200)
+  async deleteAccount(@Body() dto: DeleteAccountDto, @Headers('authorization') authorization?: string) {
+    return this.auth.deleteAccount((await this.user(authorization)).email, dto.password);
   }
 
   private user(authorization?: string) {

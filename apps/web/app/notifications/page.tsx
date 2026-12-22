@@ -24,10 +24,18 @@ export default function NotificationsPage() {
     } catch (e) { setMessage(errorText(e)); }
   }
 
+  async function markAll() {
+    try {
+      await Promise.all(items.filter((n) => !n.read).map((n) => apiFetch(`/notifications/${n._id}/read`, { method: 'PATCH' })));
+      await load();
+    } catch (e) { setMessage(errorText(e)); }
+  }
+
   return (
     <>
       <h1>Notifications</h1>
       {message && <p role="alert">{message}</p>}
+      {items.some((n) => !n.read) && <button onClick={() => void markAll()}>Mark all as read</button>}
       <section className="card">
         {items.map((n) => (
           <div className="item" key={n._id} data-testid="notification">

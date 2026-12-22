@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch, errorText, getToken, money } from '../../lib/api';
 
-type Cart = { lines: { productId: string; name: string; unitPrice: number; quantity: number; lineTotal: number }[]; subtotal: number; tax: number; total: number };
+type Cart = { lines: { productId: string; name: string; unitPrice: number; quantity: number; lineTotal: number }[]; subtotal: number; discount: number; coupon: string | null; tax: number; total: number };
 
 export default function CartPage() {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -12,6 +12,7 @@ export default function CartPage() {
   const [method, setMethod] = useState('card');
   const [card, setCard] = useState({ number: '', month: '', year: '', cvc: '' });
   const [paypalEmail, setPaypalEmail] = useState('');
+  const [code, setCode] = useState('');
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
@@ -25,6 +26,14 @@ export default function CartPage() {
         ? { method: 'PATCH', body: JSON.stringify({ quantity }) }
         : { method: 'DELETE' }));
       setMessage('');
+    } catch (e) { setMessage(errorText(e)); }
+  }
+
+  async function edit(path: string, method: string, body?: object) {
+    try {
+      setCart(await apiFetch<Cart>(`/shop/cart${path}`, { method, body: body && JSON.stringify(body) }));
+      setMessage('');
+      setCode('');
     } catch (e) { setMessage(errorText(e)); }
   }
 
@@ -69,7 +78,13 @@ export default function CartPage() {
                 ))}
               </tbody>
             </table>
-            <p>Subtotal: <b data-testid="subtotal">{money(cart.subtotal)}</b> · Tax (14%): <b data-testid="tax">{money(cart.tax)}</b> · Total: <b data-testid="total">{money(cart.total)}</b></p>
+            <form onSubmit={(e) => { e.preventDefault(); void edit('/coupon', 'POST', { code }); }}>
+              <input placeholder="Coupon code" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} required />
+              <button type="submit" className="small">Apply coupon</button>
+              {cart.coupon && <button type="button" className="small" onClick={() => void edit('/coupon', 'DELETE')}>Remove coupon</button>}
+              <button type="button" className="small" onClick={() => void edit('', 'DELETE')}>Empty cart</button>
+            </form>
+            <p>Subtotal: <b data-testid="subtotal">{money(cart.subtotal)}</b> · {cart.discount > 0 && <>Discount ({cart.coupon}): <b data-testid="discount">-{money(cart.discount)}</b> · </>}Tax (14%): <b data-testid="tax">{money(cart.tax)}</b> · Total: <b data-testid="total">{money(cart.total)}</b></p>
           </section>
           <form className="card" onSubmit={pay}>
             <h2>Payment <span className="tag">sandbox: test cards only</span></h2>

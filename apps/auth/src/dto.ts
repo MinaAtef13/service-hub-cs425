@@ -25,6 +25,7 @@ export class ChangePasswordDto {
   @IsString() currentPassword!: string;
   @IsString() @Matches(STRONG, { message: STRONG_MESSAGE }) newPassword!: string;
 }
+export class DeleteAccountDto { @IsString() password!: string; }
 export class UpdateProfileDto {
   @IsOptional() @IsString() @IsNotEmpty() @MaxLength(80) name?: string;
   @IsOptional() @Matches(/^(\+?[0-9 ]{7,20})?$/, { message: 'phone must be 7 to 20 digits' }) phone?: string;

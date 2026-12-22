@@ -6,7 +6,15 @@ import { apiFetch, errorText, getToken, money } from '../../lib/api';
 
 type Order = {
   _id: string; receiptNumber: string; status: string; paymentLabel: string; failureReason: string | null; createdAt: string;
-  lines: { productId: string; name: string; quantity: number; lineTotal: number }[]; subtotal: number; tax: number; total: number;
+  lines: { productId: string; name: string; quantity: number; lineTotal: number }[]; subtotal: number; discount?: number; coupon?: string | null; tax: number; total: number;
+};
+
+/** The orders as a CSV file inside a link. Quotes are doubled, as CSV requires. */
+const csvLink = (orders: Order[]) => {
+  const rows = [['Receipt', 'Date', 'Status', 'Items', 'Total'], ...orders.map((o) => [
+    o.receiptNumber, o.createdAt, o.status, o.lines.map((l) => `${l.quantity} x ${l.name}`).join('; '), (o.total / 100).toFixed(2),
+  ])];
+  return `data:text/csv;charset=utf-8,${encodeURIComponent(rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\r\n'))}`;
 };
 
 export default function OrdersPage() {
@@ -42,7 +50,7 @@ export default function OrdersPage() {
           <h2>{open.status === 'payment_failed' ? 'Payment failed' : 'Order confirmation and receipt'}</h2>
           <p>Receipt <b data-testid="receipt-number">{open.receiptNumber}</b> · {new Date(open.createdAt).toLocaleString()} · <span className="tag" data-testid="order-status">{open.status}</span></p>
           {open.lines.map((l) => <div className="item" key={l.productId}>{l.quantity} x {l.name}: {money(l.lineTotal)}</div>)}
-          <p>Subtotal {money(open.subtotal)} · Tax {money(open.tax)} · Total <b data-testid="receipt-total">{money(open.total)}</b> · {open.paymentLabel}</p>
+          <p>Subtotal {money(open.subtotal)} {open.discount ? `· Discount -${money(open.discount)} (${open.coupon}) ` : ''}· Tax {money(open.tax)} · Total <b data-testid="receipt-total">{money(open.total)}</b> · {open.paymentLabel}</p>
           {open.failureReason && <p>{open.failureReason}</p>}
           <button onClick={() => window.print()}>Print receipt</button>
           {open.status === 'paid' && (
@@ -53,6 +61,7 @@ export default function OrdersPage() {
           )}
         </section>
       )}
+      {orders.length > 0 && <p><a data-testid="csv" download="servicehub-orders.csv" href={csvLink(orders)}>Download orders (CSV)</a></p>}
       <section className="card">
         {orders.map((o) => (
           <div className="item" key={o._id}>

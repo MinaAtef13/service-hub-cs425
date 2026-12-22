@@ -25,9 +25,29 @@ const CartItemSchema = SchemaFactory.createForClass(CartItem);
 export class Cart {
   @Prop({ required: true, unique: true }) userId!: string;
   @Prop({ type: [CartItemSchema], default: [] }) items!: CartItem[];
+  @Prop({ type: String, default: null }) coupon!: string | null;
 }
 export type CartDocument = HydratedDocument<Cart>;
 export const CartSchema = SchemaFactory.createForClass(Cart);
+
+@Schema({ collection: 'wishlists' })
+export class Wishlist {
+  @Prop({ required: true, unique: true }) userId!: string;
+  @Prop({ type: [String], default: [] }) productIds!: string[];
+}
+export type WishlistDocument = HydratedDocument<Wishlist>;
+export const WishlistSchema = SchemaFactory.createForClass(Wishlist);
+
+@Schema({ collection: 'reviews', timestamps: true })
+export class Review {
+  @Prop({ required: true, index: true }) productId!: string;
+  @Prop({ required: true }) userId!: string;
+  @Prop({ required: true, min: 1, max: 5 }) rating!: number;
+  @Prop({ required: true, maxlength: 500 }) body!: string;
+}
+export type ReviewDocument = HydratedDocument<Review>;
+export const ReviewSchema = SchemaFactory.createForClass(Review);
+ReviewSchema.index({ productId: 1, userId: 1 }, { unique: true });
 
 export interface OrderLine { productId: string; name: string; unitPrice: number; quantity: number; lineTotal: number }
 
@@ -37,6 +57,8 @@ export class Order {
   @Prop({ required: true, unique: true }) receiptNumber!: string;
   @Prop({ type: [Object], required: true }) lines!: OrderLine[];
   @Prop({ required: true }) subtotal!: number;
+  @Prop({ default: 0 }) discount!: number;
+  @Prop({ type: String, default: null }) coupon!: string | null;
   @Prop({ required: true }) tax!: number;
   @Prop({ required: true }) total!: number;
   @Prop({ required: true, enum: ['paid', 'payment_failed', 'refunded'] }) status!: string;

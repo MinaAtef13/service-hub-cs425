@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { apiFetch, errorText, getToken, readAsDataUrl, saveToken } from '../../lib/api';
+import { apiFetch, clearToken, errorText, getToken, readAsDataUrl, saveToken } from '../../lib/api';
 
 type Profile = { email: string; name: string; phone: string; bio: string; avatar: string };
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [message, setMessage] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
 
   useEffect(() => {
@@ -30,6 +31,16 @@ export default function ProfilePage() {
       saveToken(result.accessToken);
       setMessage(result.message);
       setPasswords({ currentPassword: '', newPassword: '' });
+    } catch (e) { setMessage(errorText(e)); }
+  }
+
+  /** Ends the session on the server first, then forgets the token of this browser. */
+  async function leave(path: string, body?: object) {
+    try {
+      const result = await apiFetch<{ message: string }>(`/auth/${path}`, { method: 'POST', body: body && JSON.stringify(body) });
+      clearToken();
+      setProfile(null);
+      setMessage(result.message);
     } catch (e) { setMessage(errorText(e)); }
   }
 
@@ -56,6 +67,16 @@ export default function ProfilePage() {
             <input type="password" placeholder="Current password" value={passwords.currentPassword} onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })} required />
             <input type="password" placeholder="New password" value={passwords.newPassword} onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })} required />
             <button type="submit">Change password</button>
+          </form>
+          <section className="card">
+            <h2>Sessions</h2>
+            <button onClick={() => void leave('logout-all')}>Log out on every device</button>
+          </section>
+          <form className="card" onSubmit={(e) => { e.preventDefault(); void leave('delete-account', { password: deletePassword }); }}>
+            <h2>Delete account</h2>
+            <p className="muted">Deletes your login and profile. This cannot be undone.</p>
+            <input type="password" placeholder="Password to confirm" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} required />
+            <button type="submit">Delete my account</button>
           </form>
         </>
       ) : <p><Link href="/login">Log in</Link> or <Link href="/signup">create an account</Link> to have a profile.</p>}

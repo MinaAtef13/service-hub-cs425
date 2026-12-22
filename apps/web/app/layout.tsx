@@ -3,13 +3,16 @@ import Link from 'next/link';
 import { MEMBERS } from '../lib/members';
 import AuthLink from './auth-link';
 import NotificationBell from './notification-bell';
+import ThemeToggle from './theme-toggle';
 
 export const metadata = { title: 'ServiceHub', description: 'CS425 service-oriented team collaboration system' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        {/* Runs before the first paint, so a dark page does not flash white. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('servicehub_theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}" }} />
         <header>
           <Link href="/" className="brand">ServiceHub</Link>
           <nav>
@@ -19,6 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/shop">Shop</Link>
             <Link href="/community">Community</Link>
             <NotificationBell />
+            <ThemeToggle />
             <AuthLink />
           </nav>
         </header>

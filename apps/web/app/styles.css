@@ -8,3 +8,9 @@ button.small{padding:.25rem .5rem;margin:.25rem .25rem 0 0;font-size:.8rem}.mute
 code{background:#eef2f8;padding:.1rem .35rem;border-radius:4px;margin-right:.25rem}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #e6ecf5}
 main a{color:#1463db;text-decoration:underline;text-underline-offset:2px}main a:hover{color:#0b3f8f}main a.item{display:block}main a .tag,main a.item span{margin-left:.5rem}
 nav .login.signed-in{background:transparent;border:1px solid #7f9cc7}
+
+/* Dark design, see theme-toggle.tsx */
+[data-theme=dark] body{background:#0f172a;color:#e2e8f0}[data-theme=dark] .card{background:#1e293b;border-color:#334155}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:#0f172a;color:#e2e8f0;border-color:#475569}
+[data-theme=dark] .muted{color:#a3b1c6}[data-theme=dark] .tag{background:#1e3a5f;color:#dbeafe}[data-theme=dark] code{background:#334155}
+[data-theme=dark] .item,[data-theme=dark] th,[data-theme=dark] td{border-color:#334155}[data-theme=dark] main a{color:#93c5fd}[data-theme=dark] main a:hover{color:#bfdbfe}

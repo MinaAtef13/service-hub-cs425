@@ -58,7 +58,8 @@ export class AuthService {
     const invalid = new UnauthorizedException('Invalid or expired bearer token');
     const payload = await this.jwt.verifyAsync<{ email: string; sessionVersion?: number }>(token).catch(() => { throw invalid; });
     const account = await this.users.findOne({ email: key(payload.email) }, { sessionVersion: 1 }).lean().exec();
-    if (account && (account.sessionVersion ?? 0) !== payload.sessionVersion) throw invalid;
+    // Tokens of accounts carry a version. Demo logins have no account and no version.
+    if ((account ? account.sessionVersion ?? 0 : undefined) !== payload.sessionVersion) throw invalid;
     return payload;
   }
 
@@ -149,6 +150,23 @@ export class AuthService {
     await this.mail.send(account.email, 'Your ServiceHub password was changed', 'If this was not you, reset your password now.');
     // Every older session is over, so this one continues with a new token.
     return { message: 'Password changed.', ...(await this.session(account.email, account.sessionVersion)) };
+  }
+
+  /** Ends every session, this one included. */
+  async logoutAll(email: string) {
+    const account = await this.account(email);
+    account.sessionVersion += 1;
+    await account.save();
+    return { message: 'You are logged out on every device.' };
+  }
+
+  /** Deletes the account and its profile. Orders, posts and messages stay in their own services. */
+  async deleteAccount(email: string, password: string) {
+    const account = await this.account(email);
+    if (!(await verifyPassword(password, account.passwordHash))) throw new BadRequestException('Current password is wrong');
+    await account.deleteOne();
+    await this.mail.send(account.email, 'Your ServiceHub account was deleted', 'Your account and profile were deleted.');
+    return { message: 'Your account was deleted.' };
   }
 }
 

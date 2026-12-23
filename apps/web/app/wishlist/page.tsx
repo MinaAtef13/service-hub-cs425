@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch, errorText, getToken, money } from '../../lib/api';
 
-type Product = { _id: string; name: string; price: number; stock: number };
+type Product = { _id: string; name: string; price: number; orderable: boolean };
 
 export default function WishlistPage() {
   const [items, setItems] = useState<Product[] | null>(null);
@@ -35,8 +35,8 @@ export default function WishlistPage() {
         <section className="card">
           {items.map((p) => (
             <div className="item" key={p._id} data-testid="wish">
-              {p.name} · {money(p.price)}{' '}
-              <button className="small" disabled={!p.stock} onClick={() => void moveToCart(p)}>Move to cart</button>
+              <Link href={`/shop/${p._id}`}>{p.name}</Link> · {money(p.price)}{' '}
+              <button className="small" disabled={!p.orderable} onClick={() => void moveToCart(p)}>Move to cart</button>
               <button className="small" onClick={() => void remove(p)}>Remove</button>
             </div>
           ))}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-09 - Enter key starts the search. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-09 Enter key starts the search</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>59d5ca8f-6617-54e2-a4c7-9c0a672eb32a</testCaseGuid>
+</TestCaseEntity>

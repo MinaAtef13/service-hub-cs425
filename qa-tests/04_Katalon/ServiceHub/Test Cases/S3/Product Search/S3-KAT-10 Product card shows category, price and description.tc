@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-10 - Product card shows category, price and description. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-10 Product card shows category, price and description</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a4be57c0-b8b2-5657-a907-54edf9f9aac1</testCaseGuid>
+</TestCaseEntity>

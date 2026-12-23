@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-08 - Maximum price 0 shows no products. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-08 Maximum price 0 shows no products</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>5d4eb4fb-12be-5d8c-a1e3-c13b21a2298c</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-04 - Category merch shows only the mug. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-04 Category merch shows only the mug</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>62d2e4d5-05dc-5bb9-bc91-479ab827c271</testCaseGuid>
+</TestCaseEntity>

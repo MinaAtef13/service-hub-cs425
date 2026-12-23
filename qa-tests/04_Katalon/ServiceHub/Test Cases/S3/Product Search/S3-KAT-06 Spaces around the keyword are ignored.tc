@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-06 - Spaces around the keyword are ignored. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-06 Spaces around the keyword are ignored</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a21bb54f-e0ad-5abe-bb96-99ffb68fd6a5</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-02 - Negative maximum price is blocked. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-02 Negative maximum price is blocked</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>36b2fed9-3d82-538c-a517-18295a0c4b15</testCaseGuid>
+</TestCaseEntity>

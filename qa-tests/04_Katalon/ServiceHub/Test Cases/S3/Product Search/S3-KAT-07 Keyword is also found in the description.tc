@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-07 - Keyword is also found in the description. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-07 Keyword is also found in the description</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>5a1e9364-152b-553b-b604-643f067e5728</testCaseGuid>
+</TestCaseEntity>

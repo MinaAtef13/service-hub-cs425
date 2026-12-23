@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-05 - Search pattern characters are searched as plain text. Owner: Ahmed Tamer. Module: Product Search</description>
+   <name>S3-KAT-05 Search pattern characters are searched as plain text</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>95025240-6ec1-5916-92b4-a0d5750c339d</testCaseGuid>
+</TestCaseEntity>

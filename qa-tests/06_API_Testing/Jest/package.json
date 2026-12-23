@@ -1,0 +1,26 @@
+{
+  "name": "servicehub-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS442 final project: Jest API tests for ServiceHub, one folder per student",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:S1": "jest tests/S1 --runInBand",
+    "test:S2": "jest tests/S2 --runInBand",
+    "test:S3": "jest tests/S3 --runInBand",
+    "test:S4": "jest tests/S4 --runInBand",
+    "postman": "newman run ../Postman_Collections/ServiceHub.postman_collection.json -e ../Postman_Collections/ServiceHub.local.postman_environment.json",
+    "test:security": "jest --rootDir ../../07_Bonus/Security_Testing --runInBand"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "newman": "^6.2.1"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 15000
+  }
+}

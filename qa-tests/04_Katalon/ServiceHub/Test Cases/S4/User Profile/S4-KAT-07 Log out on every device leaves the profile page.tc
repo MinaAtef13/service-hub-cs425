@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-07 - Log out on every device leaves the profile page. Owner: Youssef Mohamed. Module: User Profile</description>
+   <name>S4-KAT-07 Log out on every device leaves the profile page</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>86f5cd9d-8d83-52ac-8b92-ce613ab49280</testCaseGuid>
+</TestCaseEntity>

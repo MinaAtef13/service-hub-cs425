@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-09 - Deleted account cannot log in. Owner: Youssef Mohamed. Module: User Profile</description>
+   <name>S4-KAT-09 Deleted account cannot log in</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>457b470a-d145-54d1-ac0b-2c79b2991cec</testCaseGuid>
+</TestCaseEntity>

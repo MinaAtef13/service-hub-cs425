@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-10 - Visitor is asked to log in or sign up. Owner: Youssef Mohamed. Module: User Profile</description>
+   <name>S4-KAT-10 Visitor is asked to log in or sign up</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a830405a-81a5-5bd9-8def-db541e64e726</testCaseGuid>
+</TestCaseEntity>

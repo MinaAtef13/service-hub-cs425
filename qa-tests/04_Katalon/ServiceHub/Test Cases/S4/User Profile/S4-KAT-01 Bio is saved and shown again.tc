@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-01 - Bio is saved and shown again. Owner: Youssef Mohamed. Module: User Profile</description>
+   <name>S4-KAT-01 Bio is saved and shown again</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3f071abc-ad2a-51c3-bebe-75b42b925d31</testCaseGuid>
+</TestCaseEntity>

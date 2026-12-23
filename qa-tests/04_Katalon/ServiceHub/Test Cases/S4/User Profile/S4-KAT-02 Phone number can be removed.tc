@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-02 - Phone number can be removed. Owner: Youssef Mohamed. Module: User Profile</description>
+   <name>S4-KAT-02 Phone number can be removed</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>805e639b-3027-511e-af65-db430f017fdc</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,8 @@
+Execution_Evidence/
+Execution_Reports/
+07_Bonus/Security_Testing/results-*.json
+07_Bonus/Security_Testing/screenshots/
+04_Katalon/ServiceHub/.*
+04_Katalon/ServiceHub/bin/
+04_Katalon/ServiceHub/Libs/
+04_Katalon/ServiceHub/Reports/

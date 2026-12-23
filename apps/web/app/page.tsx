@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { MEMBERS } from '../lib/members';
+import HomeHighlights from './home-highlights';
 
 // SSG: the team overview is generated once at build time.
 export const dynamic = 'force-static';
@@ -8,7 +9,10 @@ export default function Home() {
   return (
     <>
       <h1>ServiceHub</h1>
-      <p>Team work, delivered through independently deployable NestJS microservices behind one API Gateway.</p>
+      <p>Services, products and team work in one place.</p>
+      <HomeHighlights />
+      <h2>Team work</h2>
+      <p>Delivered through independently deployable NestJS microservices behind one API Gateway.</p>
       <p><Link href="/login">Log in</Link> first; every area below uses the same token.</p>
       <div className="grid">
         {MEMBERS.map((m) => (

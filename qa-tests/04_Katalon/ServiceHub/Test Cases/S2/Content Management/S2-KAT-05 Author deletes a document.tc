@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-05 - Author deletes a document. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-05 Author deletes a document</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>378aef20-b4e2-552e-a95a-23a75fbde99a</testCaseGuid>
+</TestCaseEntity>

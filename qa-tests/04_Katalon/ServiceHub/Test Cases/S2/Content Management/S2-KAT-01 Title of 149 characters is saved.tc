@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-01 - Title of 149 characters is saved. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-01 Title of 149 characters is saved</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>51a079dd-f533-501a-9ce6-f3cb3436cac9</testCaseGuid>
+</TestCaseEntity>

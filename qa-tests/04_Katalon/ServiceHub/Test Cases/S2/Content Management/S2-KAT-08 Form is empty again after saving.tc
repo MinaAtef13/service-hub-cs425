@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-08 - Form is empty again after saving. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-08 Form is empty again after saving</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>589f4aff-a456-53b9-895a-e9866eaf5cb1</testCaseGuid>
+</TestCaseEntity>

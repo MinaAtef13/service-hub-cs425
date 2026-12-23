@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-09 - Project id cannot be changed while editing. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-09 Project id cannot be changed while editing</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>cc1bff6a-f727-5440-b526-6b2329af278f</testCaseGuid>
+</TestCaseEntity>

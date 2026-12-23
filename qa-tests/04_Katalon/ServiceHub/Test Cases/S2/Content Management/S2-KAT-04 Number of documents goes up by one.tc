@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-04 - Number of documents goes up by one. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-04 Number of documents goes up by one</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>621cf0f4-6f16-5a1a-b420-e35f47a8fb05</testCaseGuid>
+</TestCaseEntity>

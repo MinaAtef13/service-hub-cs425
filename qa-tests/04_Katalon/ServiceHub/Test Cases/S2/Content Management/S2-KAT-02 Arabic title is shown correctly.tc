@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-02 - Arabic title is shown correctly. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-02 Arabic title is shown correctly</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8dad0b05-3b90-5009-a0d4-5989ff05e23d</testCaseGuid>
+</TestCaseEntity>

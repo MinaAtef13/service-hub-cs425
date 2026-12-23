@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-07 - Document is linked to a project id. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-07 Document is linked to a project id</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0bf8b7b0-97a9-5c13-b864-28399ba854b8</testCaseGuid>
+</TestCaseEntity>

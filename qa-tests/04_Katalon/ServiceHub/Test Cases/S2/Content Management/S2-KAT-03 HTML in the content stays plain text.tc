@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-03 - HTML in the content stays plain text. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-03 HTML in the content stays plain text</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>9a6f45a7-d5fa-53d8-ac44-82dd04ba6be3</testCaseGuid>
+</TestCaseEntity>

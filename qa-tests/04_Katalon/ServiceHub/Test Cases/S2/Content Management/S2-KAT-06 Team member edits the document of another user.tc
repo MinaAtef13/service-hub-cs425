@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-06 - Team member edits the document of another user. Owner: Alhuesin Ahmed. Module: Content Management</description>
+   <name>S2-KAT-06 Team member edits the document of another user</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0d0c9690-a7f0-5f38-8140-583544665d78</testCaseGuid>
+</TestCaseEntity>

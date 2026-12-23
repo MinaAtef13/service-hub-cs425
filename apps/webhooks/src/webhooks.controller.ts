@@ -63,8 +63,11 @@ export class WebhooksController {
   }
 
   @Delete('subscriptions/:id')
-  unsubscribe(@Param('id', ParseObjectIdPipe) id: string) {
-    return this.service.unsubscribe(id);
+  unsubscribe(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.service.unsubscribe(id, request.user.email);
   }
 
   @Post('dispatch')

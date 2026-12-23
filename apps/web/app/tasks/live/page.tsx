@@ -22,8 +22,9 @@ export default function LiveTasks() {
     apiFetch<Task[]>('/tasks').then(setTasks).catch((e) => setMessage(String(e)));
 
     const socketUrl = process.env.NEXT_PUBLIC_TASKS_SOCKET_URL || 'http://localhost:3002';
-    const socket = io(socketUrl, { transports: ['websocket', 'polling'] });
+    const socket = io(socketUrl, { transports: ['websocket', 'polling'], auth: { token: getToken() } });
     socket.on('connect', () => setConnected(true));
+    socket.on('connect_error', () => setConnected(false));
     socket.on('disconnect', () => setConnected(false));
     socket.on('task.created', (task: Task) => setTasks((old) => [task, ...old.filter((t) => t._id !== task._id)]));
     socket.on('task.updated', (changed: Task) => setTasks((old) => old.map((t) => (t._id === changed._id ? changed : t))));

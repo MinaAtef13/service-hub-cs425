@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { CreateNotificationDto, ListNotificationsQuery } from './dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { NotificationsService } from './notifications.service';
@@ -29,8 +29,8 @@ export class NotificationsController {
   }
 
   @Get()
-  list(@Query() query: ListNotificationsQuery) {
-    return this.service.list(query);
+  list(@Query() query: ListNotificationsQuery, @Req() request: { user: { email: string } }) {
+    return this.service.list(query, request.user.email);
   }
 
   @Post()
@@ -39,7 +39,7 @@ export class NotificationsController {
   }
 
   @Patch(':id/read')
-  markRead(@Param('id', ParseObjectIdPipe) id: string) {
-    return this.service.markRead(id);
+  markRead(@Param('id', ParseObjectIdPipe) id: string, @Req() request: { user: { email: string } }) {
+    return this.service.markRead(id, request.user.email);
   }
 }

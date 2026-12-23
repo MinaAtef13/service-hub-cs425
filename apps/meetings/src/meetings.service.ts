@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -46,6 +48,10 @@ export class MeetingsService {
     user: AuthenticatedUser,
     authorization?: string,
   ) {
+    // One minute of tolerance: the form has no seconds, so "now" is already a little in the past.
+    if (Date.parse(dto.startsAt) < Date.now() - 60_000) {
+      throw new BadRequestException('The meeting must start in the future');
+    }
     const meeting = await this.meetings.create({
       ...dto,
       startsAt: new Date(dto.startsAt),
@@ -68,7 +74,9 @@ export class MeetingsService {
     return meeting;
   }
 
-  async cancel(id: string, authorization?: string) {
+  async cancel(id: string, userEmail: string, authorization?: string) {
+    const { organizerId } = await this.get(id);
+    if (organizerId !== userEmail) throw new ForbiddenException('Only the organizer can cancel this meeting');
     const meeting = await this.meetings.findByIdAndUpdate(
       id,
       { status: 'cancelled' },

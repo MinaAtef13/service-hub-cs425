@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -77,9 +78,11 @@ export class WebhooksService {
       .exec();
   }
 
-  async unsubscribe(id: string) {
-    const deleted = await this.subscriptions.findByIdAndDelete(id).exec();
-    if (!deleted) throw new NotFoundException('Subscription not found');
+  async unsubscribe(id: string, userEmail: string) {
+    const subscription = await this.subscriptions.findById(id).exec();
+    if (!subscription) throw new NotFoundException('Subscription not found');
+    if (subscription.createdBy !== userEmail) throw new ForbiddenException('Only the creator can delete this webhook');
+    await subscription.deleteOne();
     return { deleted: true };
   }
 

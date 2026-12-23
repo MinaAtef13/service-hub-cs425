@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateDocumentDto, UpdateDocumentDto } from './dto';
@@ -29,12 +29,15 @@ export class DocumentsService {
     if (dto.title === undefined && dto.content === undefined) {
       throw new BadRequestException('Provide a title or content to update');
     }
-    const document = await this.documents.findById(id).exec();
-    if (!document) throw new NotFoundException('Document not found');
-    if (dto.title !== undefined) document.title = dto.title;
-    if (dto.content !== undefined) document.content = dto.content;
-    document.version += 1;
-    await document.save();
+    const { version, ...changes } = dto;
+    // The version is part of the query, so two people who save at the same moment cannot both succeed.
+    const document = await this.documents
+      .findOneAndUpdate({ _id: id, version }, { $set: changes, $inc: { version: 1 } }, { new: true, runValidators: true })
+      .exec();
+    if (!document) {
+      await this.get(id);
+      throw new ConflictException('Somebody changed this document. Open it again before you save.');
+    }
     await this.recordActivity('document.updated', actorId, `${document.title} was updated to version ${document.version}`, authorization);
     return document;
   }

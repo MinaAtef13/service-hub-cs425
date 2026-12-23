@@ -66,8 +66,9 @@ export class MeetingsController {
   @Patch(':id/cancel')
   cancel(
     @Param('id', ParseObjectIdPipe) id: string,
+    @Req() request: AuthenticatedRequest,
     @Headers('authorization') authorization?: string,
   ) {
-    return this.service.cancel(id, authorization);
+    return this.service.cancel(id, request.user.email, authorization);
   }
 }

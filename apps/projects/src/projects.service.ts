@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateProjectDto, UpdateProjectDto } from './dto';
@@ -24,15 +24,23 @@ export class ProjectsService {
     return this.projects.create({ ...dto, ownerId, members, status: 'active' });
   }
 
-  async update(id: string, dto: UpdateProjectDto) {
+  private async requireMember(id: string, userEmail: string) {
+    const project = await this.getById(id);
+    if (project.ownerId !== userEmail && !project.members.includes(userEmail)) {
+      throw new ForbiddenException('Only the owner and the members can change this project');
+    }
+    return project;
+  }
+
+  async update(id: string, dto: UpdateProjectDto, userEmail: string) {
+    await this.requireMember(id, userEmail);
     const project = await this.projects.findByIdAndUpdate(id, dto, { new: true, runValidators: true }).exec();
     if (!project) throw new NotFoundException('Project not found');
     return project;
   }
 
-  async addMember(id: string, email: string) {
-    const project = await this.projects.findById(id).exec();
-    if (!project) throw new NotFoundException('Project not found');
+  async addMember(id: string, email: string, userEmail: string) {
+    const project = await this.requireMember(id, userEmail);
     if (!project.members.includes(email)) {
       project.members.push(email);
       await project.save();

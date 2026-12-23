@@ -16,7 +16,9 @@ export default function LiveDocuments() {
   const [projectId, setProjectId] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [checkedAt, setCheckedAt] = useState('');
+  const [editingVersion, setEditingVersion] = useState(0);
   const [message, setMessage] = useState('');
+  const [feedError, setFeedError] = useState('');
 
   useEffect(() => {
     const token = getToken();
@@ -61,9 +63,9 @@ export default function LiveDocuments() {
           if (event.createdAt > newest) newest = event.createdAt;
         }
         setCheckedAt(new Date().toLocaleTimeString());
-        setMessage('');
+        setFeedError('');
       } catch (error) {
-        if (active) setMessage(String(error));
+        if (active) setFeedError(String(error));
       } finally {
         polling = false;
       }
@@ -115,7 +117,7 @@ export default function LiveDocuments() {
     event.preventDefault();
     try {
       if (editingId) {
-        await apiFetch(`/documents/${editingId}`, { method: 'PATCH', body: JSON.stringify({ title, content }) });
+        await apiFetch(`/documents/${editingId}`, { method: 'PATCH', body: JSON.stringify({ title, content, version: editingVersion }) });
       } else {
         await apiFetch('/documents', {
           method: 'POST',
@@ -183,6 +185,7 @@ export default function LiveDocuments() {
               try {
                 const full = await apiFetch<DocumentSummary & { content: string }>(`/documents/${item._id}`);
                 setEditingId(item._id);
+                setEditingVersion(full.version);
                 setTitle(full.title);
                 setContent(full.content);
               } catch (error) {
@@ -207,6 +210,7 @@ export default function LiveDocuments() {
         {!events.length && <p className="muted">No activity yet. Create or edit a document to add an event.</p>}
       </section>
       {message && <p role="status">{message}</p>}
+      {feedError && <p role="alert">{feedError}</p>}
     </>
   );
 }

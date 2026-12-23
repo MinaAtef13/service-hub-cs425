@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateNotificationDto, ListNotificationsQuery } from './dto';
@@ -8,9 +8,11 @@ import { Notification, NotificationDocument } from './notification.schema';
 export class NotificationsService {
   constructor(@InjectModel(Notification.name) private readonly notifications: Model<NotificationDocument>) {}
 
-  list(query: ListNotificationsQuery) {
-    const filter: Record<string, unknown> = {};
-    if (query.recipientId) filter.recipientId = query.recipientId;
+  list(query: ListNotificationsQuery, userEmail: string) {
+    if (query.recipientId && query.recipientId !== userEmail) {
+      throw new ForbiddenException('You can only read your own notifications');
+    }
+    const filter: Record<string, unknown> = { recipientId: userEmail };
     if (query.unread === 'true') filter.read = false;
     return this.notifications.find(filter).sort({ createdAt: -1 }).limit(100).exec();
   }
@@ -19,8 +21,8 @@ export class NotificationsService {
     return this.notifications.create(dto);
   }
 
-  async markRead(id: string) {
-    const notification = await this.notifications.findByIdAndUpdate(id, { read: true }, { new: true }).exec();
+  async markRead(id: string, userEmail: string) {
+    const notification = await this.notifications.findOneAndUpdate({ _id: id, recipientId: userEmail }, { read: true }, { new: true }).exec();
     if (!notification) throw new NotFoundException('Notification not found');
     return notification;
   }

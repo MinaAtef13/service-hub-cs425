@@ -40,12 +40,12 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: UpdateProjectDto) {
-    return this.service.update(id, dto);
+  update(@Req() request: any, @Param('id', ParseObjectIdPipe) id: string, @Body() dto: UpdateProjectDto) {
+    return this.service.update(id, dto, request.user.email);
   }
 
   @Post(':id/members')
-  addMember(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: AddMemberDto) {
-    return this.service.addMember(id, dto.email);
+  addMember(@Req() request: any, @Param('id', ParseObjectIdPipe) id: string, @Body() dto: AddMemberDto) {
+    return this.service.addMember(id, dto.email, request.user.email);
   }
 }

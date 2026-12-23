@@ -17,7 +17,13 @@
         { "type": "service", "service": "webhooks", "format": "url", "env": "WEBHOOKS_URL" }
       ]
     },
-    "webhooks": { "root": "apps/webhooks", "framework": "nestjs" },
+    "webhooks": {
+      "root": "apps/webhooks-and-shop",
+      "framework": "nestjs",
+      "bindings": [
+        { "type": "service", "service": "notifications", "format": "url", "env": "NOTIFICATIONS_URL" }
+      ]
+    },
     "projects": { "root": "apps/projects", "framework": "nestjs" },
     "comments": {
       "root": "apps/comments",
@@ -49,6 +55,8 @@
       "framework": "nestjs",
       "bindings": [
         { "type": "service", "service": "auth", "format": "url", "env": "AUTH_URL" },
+        { "type": "service", "service": "webhooks", "format": "url", "env": "SHOP_URL" },
+        { "type": "service", "service": "webhooks", "format": "url", "env": "SOCIAL_URL" },
         { "type": "service", "service": "notifications", "format": "url", "env": "NOTIFICATIONS_URL" },
         { "type": "service", "service": "meetings", "format": "url", "env": "MEETINGS_URL" },
         { "type": "service", "service": "webhooks", "format": "url", "env": "WEBHOOKS_URL" },

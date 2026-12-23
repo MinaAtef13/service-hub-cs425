@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-12 - HTML in a message is shown as text. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-12 HTML in a message is shown as text</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8f7ba6c0-7595-5874-be52-85d7e448134f</testCaseGuid>
+</TestCaseEntity>

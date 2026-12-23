@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-14 - Messages are still there after a reload. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-14 Messages are still there after a reload</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4e79ff23-e99c-593d-b7a7-0caa92ba7e7e</testCaseGuid>
+</TestCaseEntity>

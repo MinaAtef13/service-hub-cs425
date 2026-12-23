@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-18 - Chat admin lets a kicked user back in. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-18 Chat admin lets a kicked user back in</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>073239a7-ec14-56cd-b563-3929f45e19d3</testCaseGuid>
+</TestCaseEntity>

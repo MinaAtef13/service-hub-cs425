@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-15 - Normal user sees no admin tools. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-15 Normal user sees no admin tools</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4bcc99d7-8d3b-545a-b127-c19ee237256f</testCaseGuid>
+</TestCaseEntity>

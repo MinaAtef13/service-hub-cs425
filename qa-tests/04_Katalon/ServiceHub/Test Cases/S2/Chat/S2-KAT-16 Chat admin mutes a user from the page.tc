@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-16 - Chat admin mutes a user from the page. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-16 Chat admin mutes a user from the page</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a13a82a4-378e-53de-a717-5c1cf15cf9e8</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-17 - Chat admin takes a mute back. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-17 Chat admin takes a mute back</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>dcb258f1-0c30-5dbf-94b0-600ace071ba8</testCaseGuid>
+</TestCaseEntity>

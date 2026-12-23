@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-13 - Each channel shows only its own messages. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-13 Each channel shows only its own messages</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1166af12-f0e1-501f-9945-f7172bcedeaf</testCaseGuid>
+</TestCaseEntity>

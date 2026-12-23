@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-19 - Channel shows who is online. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-19 Channel shows who is online</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>595d5f6d-136c-5a26-82dc-21e63b3e00af</testCaseGuid>
+</TestCaseEntity>

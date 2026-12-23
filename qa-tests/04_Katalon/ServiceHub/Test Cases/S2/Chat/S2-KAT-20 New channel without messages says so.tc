@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-20 - New channel without messages says so. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-20 New channel without messages says so</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d4ba0ce0-7773-5b0a-a8f0-0f148b940bf3</testCaseGuid>
+</TestCaseEntity>

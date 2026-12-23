@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-11 - Enter key sends the message. Owner: Alhuesin Ahmed. Module: Chat</description>
+   <name>S2-KAT-11 Enter key sends the message</name>
+   <tag>S2</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8d693528-6dde-52a2-8845-c636340366bc</testCaseGuid>
+</TestCaseEntity>

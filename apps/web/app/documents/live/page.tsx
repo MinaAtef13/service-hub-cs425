@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { apiFetch, getToken } from '../../../lib/api';
+import { apiFetch, getToken, errorText } from '../../../lib/api';
 
 type DocumentSummary = { _id: string; title: string; projectId?: string | null; version: number };
 type ActivityItem = { _id: string; type: string; actorId: string; summary: string; link?: string | null; createdAt: string };
@@ -46,7 +46,7 @@ export default function LiveDocuments() {
         const result = await apiFetch<DocumentSummary[]>('/documents');
         if (active) setDocuments(result);
       } catch (error) {
-        if (active) setMessage(String(error));
+        if (active) setMessage(errorText(error));
       }
     };
 
@@ -65,7 +65,7 @@ export default function LiveDocuments() {
         setCheckedAt(new Date().toLocaleTimeString());
         setFeedError('');
       } catch (error) {
-        if (active) setFeedError(String(error));
+        if (active) setFeedError(errorText(error));
       } finally {
         polling = false;
       }
@@ -96,7 +96,7 @@ export default function LiveDocuments() {
         newest = result.reduce((latest, event) => event.createdAt > latest ? event.createdAt : latest, startedAt);
         setCheckedAt(new Date().toLocaleTimeString());
       } catch (error) {
-        if (active) setMessage(String(error));
+        if (active) setMessage(errorText(error));
       } finally {
         startPolling();
       }
@@ -132,7 +132,7 @@ export default function LiveDocuments() {
       const refreshed = await apiFetch<DocumentSummary[]>('/documents');
       setDocuments(refreshed);
     } catch (error) {
-      setMessage(String(error));
+      setMessage(errorText(error));
     }
   }
 
@@ -147,7 +147,7 @@ export default function LiveDocuments() {
       }
       setMessage('Document deleted.');
     } catch (error) {
-      setMessage(String(error));
+      setMessage(errorText(error));
     }
   }
 
@@ -189,7 +189,7 @@ export default function LiveDocuments() {
                 setTitle(full.title);
                 setContent(full.content);
               } catch (error) {
-                setMessage(String(error));
+                setMessage(errorText(error));
               }
             }}>Edit</button>
             <button className="small" onClick={() => void remove(item._id)}>Delete</button>

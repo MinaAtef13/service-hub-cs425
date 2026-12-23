@@ -44,6 +44,13 @@ export default function CommunityPage() {
     }
   }
 
+  async function showAuthor(email: string) {
+    try {
+      setPosts(await apiFetch<Post[]>(`/social/posts?author=${encodeURIComponent(email)}`));
+      setMessage(`Posts of ${email}. Press "Search posts" to see all posts again.`);
+    } catch (e) { setMessage(errorText(e)); }
+  }
+
   async function publish(event: React.FormEvent) {
     event.preventDefault();
     if (!(await act('/posts', 'POST', { body, ...(image ? { image } : {}) }, 'Post published.'))) return;
@@ -87,7 +94,7 @@ export default function CommunityPage() {
           </form>
           {posts.map((p) => (
             <section className="card" key={p._id} data-testid="post">
-              <b>{p.authorId}</b>
+              <button type="button" className="link" title="Show all posts of this user" onClick={() => void showAuthor(p.authorId)}><b>{p.authorId}</b></button>
               {editing?.id === p._id ? (
                 <form onSubmit={async (e) => { e.preventDefault(); if (await act(`/posts/${p._id}`, 'PATCH', { body: editing.body }, 'Post updated.')) setEditing(null); }}>
                   <input aria-label="Edit post" maxLength={2000} value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} required />
@@ -99,6 +106,7 @@ export default function CommunityPage() {
               <button className="small" data-testid="like" onClick={() => void act(`/posts/${p._id}/like`, 'POST')}>{p.likes.includes(me) ? 'Unlike' : 'Like'} ({p.likes.length})</button>
               {p.authorId === me && <button className="small" onClick={() => setEditing({ id: p._id, body: p.body })}>Edit</button>}
               {p.authorId === me && <button className="small" onClick={() => void act(`/posts/${p._id}`, 'DELETE', undefined, 'Post deleted.')}>Delete</button>}
+              {p.authorId !== me && <button className="small secondary" onClick={() => { const reason = window.prompt('Why should our team look at this post?'); if (reason?.trim()) void act(`/posts/${p._id}/report`, 'POST', { reason }, 'Thank you. Our team will look at it.'); }}>Report</button>}
               {p.comments.map((c) => <div className="item" key={c._id} data-testid="comment"><b>{c.authorId}</b> {c.body}{' '}
                 {(c.authorId === me || p.authorId === me) && <button className="small" onClick={() => void act(`/posts/${p._id}/comments/${c._id}`, 'DELETE')}>Delete comment</button>}</div>)}
               <form onSubmit={async (e) => { e.preventDefault(); if (await act(`/posts/${p._id}/comments`, 'POST', { body: comments[p._id] })) setComments({ ...comments, [p._id]: '' }); }}>

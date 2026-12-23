@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AUTH_EVENT, GATEWAY_URL, emailFromToken, getToken } from '../lib/api';
+import { AUTH_EVENT, GATEWAY_URL, getToken } from '../lib/api';
 
 const POLL_MS = 5000;
+/** Fired by the notifications page, so the number changes at once. */
+export const NOTIFICATIONS_EVENT = 'servicehub-notifications';
 
 /** Unread notifications of the logged-in user, checked every 5 s. */
 export default function NotificationBell() {
@@ -15,17 +17,19 @@ export default function NotificationBell() {
       const token = getToken();
       if (!token) return setUnread(null);
       // Plain fetch, not apiFetch: a background check must not redirect the page to /login.
-      const response = await fetch(`${GATEWAY_URL}/notifications?unread=true&recipientId=${encodeURIComponent(emailFromToken(token))}`, {
+      const response = await fetch(`${GATEWAY_URL}/notifications/unread-count`, {
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => null);
-      if (response?.ok) setUnread(((await response.json()) as unknown[]).length);
+      if (response?.ok) setUnread(((await response.json()) as { unread: number }).unread);
     };
     void check();
     const timer = setInterval(() => void check(), POLL_MS);
     window.addEventListener(AUTH_EVENT, check);
+    window.addEventListener(NOTIFICATIONS_EVENT, check);
     return () => {
       clearInterval(timer);
       window.removeEventListener(AUTH_EVENT, check);
+      window.removeEventListener(NOTIFICATIONS_EVENT, check);
     };
   }, []);
 

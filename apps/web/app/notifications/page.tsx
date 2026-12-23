@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch, emailFromToken, errorText, getToken } from '../../lib/api';
+import { NOTIFICATIONS_EVENT } from '../notification-bell';
 
 type Notification = { _id: string; message: string; source: string; link?: string; read: boolean; createdAt: string };
 
@@ -14,6 +15,7 @@ export default function NotificationsPage() {
     const token = getToken();
     if (!token) return setMessage('Log in first.');
     setItems(await apiFetch<Notification[]>(`/notifications?recipientId=${encodeURIComponent(emailFromToken(token))}`));
+    window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
   }, []);
   useEffect(() => { load().catch((e) => setMessage(errorText(e))); }, [load]);
 
@@ -26,7 +28,7 @@ export default function NotificationsPage() {
 
   async function markAll() {
     try {
-      await Promise.all(items.filter((n) => !n.read).map((n) => apiFetch(`/notifications/${n._id}/read`, { method: 'PATCH' })));
+      await apiFetch('/notifications/read-all', { method: 'PATCH' });
       await load();
     } catch (e) { setMessage(errorText(e)); }
   }
@@ -39,7 +41,7 @@ export default function NotificationsPage() {
       <section className="card">
         {items.map((n) => (
           <div className="item" key={n._id} data-testid="notification">
-            <span className="tag">{n.source}</span> {n.read ? n.message : <b>{n.message}</b>}{' '}
+            <span className="tag">{n.source}</span> {n.read ? n.message : <b>{n.message}</b>} <span className="muted">{new Date(n.createdAt).toLocaleString()}</span>{' '}
             {n.link?.startsWith('/') && !n.link.startsWith('//') && <Link href={n.link}>Open</Link>}{' '}
             {!n.read && <button className="small" onClick={() => void markRead(n._id)}>Mark as read</button>}
           </div>

@@ -1,10 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { CreateNotificationDto, ListNotificationsQuery } from './dto';
+import { BroadcastDto, CreateNotificationDto, ListNotificationsQuery } from './dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { NotificationsService } from './notifications.service';
 import { ParseObjectIdPipe } from './parse-object-id.pipe';
 import { Public } from './public.decorator';
 import { CallerLogInterceptor } from './caller-log.interceptor';
+import { Roles, RolesGuard } from './roles.guard';
 
 /**
  * Teammates' services integrate with this one by calling
@@ -13,7 +14,7 @@ import { CallerLogInterceptor } from './caller-log.interceptor';
  *   body:    { recipientId, message, source, link? }
  */
 @Controller()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @UseInterceptors(CallerLogInterceptor)
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
@@ -36,6 +37,22 @@ export class NotificationsController {
   @Post()
   create(@Body() dto: CreateNotificationDto) {
     return this.service.create(dto);
+  }
+
+  /** One notification for every user, for announcements. */
+  @Post('broadcast') @Roles('admin', 'content_manager')
+  broadcast(@Body() dto: BroadcastDto) {
+    return this.service.broadcast(dto);
+  }
+
+  @Get('unread-count')
+  unreadCount(@Req() request: { user: { email: string } }) {
+    return this.service.unreadCount(request.user.email);
+  }
+
+  @Patch('read-all')
+  markAllRead(@Req() request: { user: { email: string } }) {
+    return this.service.markAllRead(request.user.email);
   }
 
   @Patch(':id/read')

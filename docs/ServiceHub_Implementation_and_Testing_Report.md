@@ -1,12 +1,12 @@
 # ServiceHub: implementation and testing report
 
-Date: 2026-12-23. Branch: `main`.
+Date: 2026-12-24. Branch: `main`.
 
 ## Result
 
 ServiceHub is now a marketplace for services and products together with its team tools. Every feature below works through the website, the API and the database on a local computer. **384 of 384 automatic checks passed.**
 
-**Open: the live website.** The shop and the community need two more Vercel projects and secret values that only the team has. Until then their pages open but show an error. The steps are in "Finish the live website".
+**The live website works too:** https://service-hub-cs425-one.vercel.app. On 2026-12-24 a customer journey ran there through the API: login, search, details, cart, a declined card, a paid order, the notification, cancelling the order with the stock returned, news and community. Administrator pages were not tested live, because no demo accounts exist there yet.
 
 ## What was already there
 
@@ -36,6 +36,8 @@ Sign-up, login, CAPTCHA, profile, documents, chat, tasks, projects, meetings, po
 | DEF-006 | The Back button showed the private cart after logging out | The page is loaded again when the user changed |
 | Found in this work | A plain `npm run build` made a local website that looked for the API at the wrong address | The start script builds with the right address and refuses a wrong build |
 | Found in this work | A new listing without a status was public at once | It is saved as a draft |
+| Found on the live website | Several instances added the first data at the same moment, so listings appeared twice | A lock lets one instance do the setup |
+| Found on the live website | Vercel lost the type of a database field, so the community and news could not start | The type is written down |
 
 ## Database changes
 
@@ -112,12 +114,12 @@ Password of all accounts: `ServiceHub2026`, or the value of `SEED_PASSWORD`.
 | editor.demo@example.com | Content manager |
 | sara.hassan@example.com, omar.adel@example.com, lina.farouk@example.com, karim.nabil@example.com, nour.samir@example.com | Customers |
 
-## Finish the live website
+## Live website
 
-1. In Vercel, create two projects from this repository: `service-hub-shop` with the root directory `apps/shop`, and `service-hub-social` with `apps/social`.
-2. Set in both: `JWT_SECRET` (the same value as in the main project), `NOTIFICATIONS_URL=https://service-hub-cs425-one.vercel.app/api`, `SEED_DEMO=true`, and `SHOP_DATABASE_URL` or `SOCIAL_DATABASE_URL`.
-3. Set in the main project `service-hub-cs425`: `SHOP_URL` and `SOCIAL_URL` with the addresses of the two projects. For the demo accounts, also `SEED_DEMO=true` and a private `SEED_PASSWORD`. Never use the local password there: it is public.
-4. Redeploy the main project.
+- Every push to `main` updates it.
+- `shop` and `social` run inside the function of `webhooks` (`apps/webhooks-and-shop`), because the free Vercel plan allows 12 functions and all are used. They start with their first request, which takes a few seconds after a quiet time.
+- Their databases `servicehub_shop` and `servicehub_social` are on the team's cluster. The databases `shop` and, if it exists, `social` come from the first attempt on 2026-12-24 and are not used.
+- **Demo accounts:** set `SEED_DEMO=true` and a private `SEED_PASSWORD` in the Vercel project and redeploy. Never use the local password there: it is public. Without this there is no administrator on the live website.
 
 ## Screenshots
 

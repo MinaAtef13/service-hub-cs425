@@ -74,30 +74,30 @@ const STATE: Record<string, string> = { succeeded: 'paid', pending: 'payment_pen
  * Sample data for demonstrations and tests. Every record has a fixed key and is only inserted when it is
  * missing, so running it again creates no duplicates and never changes what an administrator edited.
  */
-export async function seedDemo(models: ShopModels & { comments: Model<ListingCommentDocument> }, force = false) {
+export async function seedDemo(models: ShopModels & { comments: Model<ListingCommentDocument> }, first: boolean) {
   const { products, categories, orders, payments, reviews, comments } = models;
-  const done = products.db.collection<{ _id: string; at: Date }>('seeds');
-  if (!force && (await done.findOne({ _id: 'demo-1' }))) return;
   const insert = { upsert: true, timestamps: false } as const;
 
-  for (const [name, description] of Object.entries(CATEGORIES)) await categories.updateOne({ name }, { $setOnInsert: { name, description, createdAt: new Date(), updatedAt: new Date() } }, insert).exec();
-  for (const [i, [sku, name, category, type, dollars, stock, description, extra]] of LISTINGS.entries()) {
+  // Records of one kind do not depend on each other, so they are written together: a distant database answers slowly.
+  await Promise.all(Object.entries(CATEGORIES).map(([name, description]) => categories.updateOne({ name }, { $setOnInsert: { name, description, createdAt: new Date(), updatedAt: new Date() } }, insert).exec()));
+  await Promise.all(LISTINGS.map(async ([sku, name, category, type, dollars, stock, description, extra], i) => {
     const at = daysAgo(60 - i * 2);
     await products.updateOne({ sku }, { $setOnInsert: {
       sku, name, category, type, price: dollars * 100, stock, description, status: 'published', available: true, featured: false, originalPrice: null,
       image: '', rating: null, reviewCount: 0, sold: 0, likes: LIKES[sku] ?? [], createdAt: at, updatedAt: at, ...extra,
     } }, insert).exec();
-  }
-  if (!(await done.findOne({ _id: 'demo-1' }))) for (const { sku, ...change } of CHANGED) await products.updateOne({ sku }, change).exec();
+  }));
+  // Only the first time, so later changes of an administrator stay.
+  if (first) for (const { sku, ...change } of CHANGED) await products.updateOne({ sku }, change).exec();
 
   const bySku = new Map((await products.find({}, { sku: 1, name: 1, price: 1, type: 1 }).lean().exec()).map((p) => [p.sku, p]));
-  for (const [number, userId, items, orderStatus, paymentStatus, days] of ORDERS) {
+  await Promise.all(ORDERS.map(async ([number, userId, items, orderStatus, paymentStatus, days]) => {
     const receiptNumber = `DEMO-${number}`;
     const lines = items.flatMap(([sku, quantity]) => {
       const p = bySku.get(sku);
       return p ? [{ productId: String(p._id), name: p.name, unitPrice: p.price, quantity, lineTotal: p.price * quantity, type: p.type }] : [];
     });
-    if (lines.length !== items.length) continue; // an administrator deleted one of these listings
+    if (lines.length !== items.length) return; // an administrator deleted one of these listings
     const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
     const tax = Math.round(subtotal * 0.14);
     const [at, label] = [daysAgo(days), 'card ending 4242'];
@@ -107,22 +107,21 @@ export async function seedDemo(models: ShopModels & { comments: Model<ListingCom
       paymentMethod: 'card', paymentLabel: label, failureReason: reason, refundReason: null, refundedAt: null, demo: true,
       customer: { name: NAMES[userId], phone: '+20 100 000 0000', address: '12 Example Street, Cairo', notes: 'Sample order' }, createdAt: at, updatedAt: at,
     } }, insert).exec();
-    if (!upsertedId) continue;
+    if (!upsertedId) return;
     await payments.updateOne({ orderId: String(upsertedId) }, { $setOnInsert: {
       reference: `PAY-${receiptNumber}`, orderId: String(upsertedId), receiptNumber, userId, provider: 'sandbox', method: 'card', label, amount: subtotal + tax, currency: 'USD', status: paymentStatus, reason, demo: true, createdAt: at, updatedAt: at,
     } }, insert).exec();
     if (paymentStatus === 'succeeded') for (const l of lines) await products.updateOne({ _id: l.productId }, { $inc: { sold: l.quantity } }, { timestamps: false }).exec();
-  }
+  }));
 
-  for (const [userId, sku, rating, title, body, days] of REVIEWS) {
+  await Promise.all(REVIEWS.map(async ([userId, sku, rating, title, body, days]) => {
     const productId = String(bySku.get(sku)?._id ?? '');
     if (productId) await reviews.updateOne({ userId, productId }, { $setOnInsert: { userId, productId, rating, title, body, status: 'visible', createdAt: daysAgo(days), updatedAt: daysAgo(days) } }, insert).exec();
-  }
-  for (const productId of await distinct(reviews, 'productId')) await refreshRating({ products, reviews }, productId);
-  for (const [userId, sku, body, days] of COMMENTS) {
+  }));
+  await Promise.all((await distinct(reviews, 'productId')).map((productId) => refreshRating({ products, reviews }, productId)));
+  await Promise.all(COMMENTS.map(async ([userId, sku, body, days]) => {
     const productId = String(bySku.get(sku)?._id ?? '');
     if (productId) await comments.updateOne({ userId, productId, body }, { $setOnInsert: { userId, productId, body, status: 'visible', createdAt: daysAgo(days), updatedAt: daysAgo(days) } }, insert).exec();
-  }
-  await done.updateOne({ _id: 'demo-1' }, { $set: { at: new Date() } }, { upsert: true });
+  }));
   new Logger('Seed').log(`Sample data is ready: ${await products.countDocuments()} listings, ${await orders.countDocuments({ demo: true })} sample orders`);
 }

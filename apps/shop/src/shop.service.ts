@@ -5,6 +5,7 @@ import { FilterQuery, Model } from 'mongoose';
 import { CatalogueQuery, CheckoutDto, ProductQuery } from './dto';
 import { migrate } from './migrations';
 import { NotificationsClient } from './notifications.client';
+import { once } from './once';
 import { PaymentProvider, PaymentResult } from './payment.provider';
 import { Cart, CartDocument, CartItem, Category, CategoryDocument, ListingComment, ListingCommentDocument, ListingRow, Order, OrderDocument, OrderLine, Payment, PaymentDocument, Product, ProductDocument, PublicListing, Review, ReviewDocument, Wishlist, WishlistDocument } from './schemas';
 import { seedDemo } from './seed';
@@ -57,10 +58,16 @@ export class ShopService implements OnModuleInit {
 
   /** Adds the first catalogue once; existing products keep their price and stock. */
   async onModuleInit() {
-    await Promise.all(SEED.map((p) => this.products.updateOne({ sku: p.sku }, { $setOnInsert: { ...p, type: p.category === 'plans' ? 'service' : 'product' } }, { upsert: true }).exec()));
     const models = { products: this.products, categories: this.categories, orders: this.orders, payments: this.payments, reviews: this.reviewModel, comments: this.comments };
-    await migrate(models);
-    if (process.env.SEED_DEMO === 'true') await seedDemo(models, process.env.SEED_FORCE === 'true');
+    await once(this.products.db, 'catalogue-1', async () => {
+      // The unique indexes must exist before the first insert.
+      await Promise.all(Object.values(models).map((model) => (model as Model<unknown>).init()));
+      await Promise.all(SEED.map((p) => this.products.updateOne({ sku: p.sku }, { $setOnInsert: { ...p, type: p.category === 'plans' ? 'service' : 'product' } }, { upsert: true }).exec()));
+      await migrate(models);
+    });
+    await migrate(models); // cheap, and it also reaches records that an older version wrote in the meantime
+    if (process.env.SEED_FORCE === 'true') await seedDemo(models, false);
+    else if (process.env.SEED_DEMO === 'true') await once(this.products.db, 'demo-1', () => seedDemo(models, true));
   }
 
   // ---------- catalogue ----------

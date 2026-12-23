@@ -37,6 +37,6 @@ The shop, cart, payments (sandbox only), news, reviews and the administration ar
 | A service's health | https://service-hub-cs425-one.vercel.app/api/<service>/public/health |
 | Tasks (Render, WebSockets) | https://service-hub-cs425.onrender.com/tasks/public/health |
 
-**shop and social** run inside the webhooks function (`apps/webhooks-and-shop`), because the project already uses all 12 functions. Their databases are on the same cluster as the one of webhooks, with the names `shop` and `social`. No extra settings are needed. For the demo accounts, set `SEED_DEMO=true` and a private `SEED_PASSWORD` in the project.
+**shop and social** run inside the webhooks function (`apps/webhooks-and-shop`), because the project already uses all 12 functions. Their databases are on the same cluster as the one of webhooks, with the names `servicehub_shop` and `servicehub_social`. No extra settings are needed. For the demo accounts, set `SEED_DEMO=true` and a private `SEED_PASSWORD` in the project.
 
 The frontend, gateway, auth and most services run in one Vercel project (`vercel.json`). polls, votes, timelogs and reports each have their own Vercel project (`https://service-hub-<service>.vercel.app`) because the free plan allows 12 functions per deployment; the gateway reaches them through `<NAME>_URL`. The tasks service runs on Render because of its WebSocket server. Every push to `main` redeploys what changed. Render's free plan sleeps after 15 idle minutes, so open the site a minute before a demo.

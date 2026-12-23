@@ -5,6 +5,7 @@ import { FilterQuery, Model } from 'mongoose';
 import { checkImage } from './check-image';
 import { ContentDto, ContentQuery, ManageContentQuery, UpdateContentDto } from './dto';
 import { NotificationsClient } from './notifications.client';
+import { once } from './once';
 import { Content, ContentDocument, Post, PostDocument } from './schemas';
 import { seedSocial } from './seed';
 
@@ -22,7 +23,12 @@ export class ContentService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    if (process.env.SEED_DEMO === 'true') await seedSocial(this.content, this.posts, process.env.SEED_FORCE === 'true');
+    const seed = async () => {
+      await Promise.all([this.content.init(), this.posts.init()]); // the unique index must exist before the first insert
+      await seedSocial(this.content, this.posts);
+    };
+    if (process.env.SEED_FORCE === 'true') await seed();
+    else if (process.env.SEED_DEMO === 'true') await once(this.content.db, 'demo-1', seed);
   }
 
   // ---------- public ----------

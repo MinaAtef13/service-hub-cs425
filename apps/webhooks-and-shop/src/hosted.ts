@@ -8,7 +8,13 @@ function databaseUrl(name: string) {
   const url = process.env.WEBHOOKS_DATABASE_URL ?? '';
   const parts = /^(mongodb(?:\+srv)?:\/\/[^/]+\/)[^?]*(\?.*)?$/.exec(url);
   if (!parts) throw new Error(`Set ${name.toUpperCase()}_DATABASE_URL, or WEBHOOKS_DATABASE_URL with a database server`);
-  return `${parts[1]}${name}${parts[2] ?? ''}`;
+  return `${parts[1]}servicehub_${name}${parts[2] ?? ''}`;
+}
+
+/** Kind and code of an error. The message stays in the log, because it can contain the address of the database. */
+function reasonOf(error: unknown) {
+  const { name, code, codeName } = error as { name?: string; code?: number | string; codeName?: string };
+  return [name, code, codeName].filter(Boolean).join(' ');
 }
 
 /**
@@ -42,7 +48,7 @@ export function hosted(name: string, loadModule: () => Promise<Type>): RequestHa
     } catch (error) {
       running = undefined;
       logger.error(`${name} could not start: ${(error as Error).message}`);
-      res.status(503).json({ statusCode: 503, message: `Service "${name}" could not start. Try again in a minute.`, error: 'Service Unavailable' });
+      res.status(503).json({ statusCode: 503, message: `Service "${name}" could not start. Try again in a minute.`, error: 'Service Unavailable', reason: reasonOf(error) });
       return;
     }
     return handler(req, res, next);

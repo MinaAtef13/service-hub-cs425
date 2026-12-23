@@ -33,20 +33,17 @@ const POSTS: [author: string, body: string, likes: string[], comments: [string, 
 ];
 
 /** Sample news and posts. Every record has a fixed key, so running it again adds nothing twice and changes nothing. */
-export async function seedSocial(content: Model<ContentDocument>, posts: Model<PostDocument>, force = false) {
-  const done = content.db.collection<{ _id: string; at: Date }>('seeds');
-  if (!force && (await done.findOne({ _id: 'demo-1' }))) return;
+export async function seedSocial(content: Model<ContentDocument>, posts: Model<PostDocument>) {
   const insert = { upsert: true, timestamps: false } as const;
-  for (const [slug, kind, title, summary, body, category, published, featured, days] of CONTENT) {
+  await Promise.all(CONTENT.map(async ([slug, kind, title, summary, body, category, published, featured, days]) => {
     const at = new Date(Date.now() - days * DAY);
     const history = [{ at, by: EDITOR, action: 'created' }, ...(published ? [{ at, by: EDITOR, action: 'published' }] : [])];
     await content.updateOne({ slug }, { $setOnInsert: { slug, kind, title, summary, body, category, image: '', featured, status: published ? 'published' : 'draft', publishedAt: published ? at : null, authorId: EDITOR, history, createdAt: at, updatedAt: at } }, insert).exec();
-  }
-  for (const [i, [authorId, body, likes, comments, days]] of POSTS.entries()) {
+  }));
+  await Promise.all(POSTS.map(async ([authorId, body, likes, comments, days], i) => {
     const at = new Date(Date.now() - days * DAY);
     const seedKey = `demo-${i}`;
     await posts.updateOne({ seedKey }, { $setOnInsert: { seedKey, authorId, body, image: null, likes, comments: comments.map(([by, text]) => ({ authorId: by, body: text, createdAt: at })), reports: [], hidden: false, createdAt: at, updatedAt: at } }, insert).exec();
-  }
-  await done.updateOne({ _id: 'demo-1' }, { $set: { at: new Date() } }, { upsert: true });
+  }));
   new Logger('Seed').log(`${CONTENT.length} sample pages and ${POSTS.length} sample posts are ready`);
 }

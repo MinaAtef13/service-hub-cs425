@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-20 - Second card works after a declined card. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-20 Second card works after a declined card</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>b5a1e8a0-7c3a-570a-a578-aba5ab69fbf2</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-11 - Visa sandbox card pays the order. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-11 Visa sandbox card pays the order</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>5b5cc5c8-1259-540e-8cb9-a8c8889a4d00</testCaseGuid>
+</TestCaseEntity>

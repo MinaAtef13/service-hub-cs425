@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-19 - Card number with letters is refused. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-19 Card number with letters is refused</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>06cd00a9-0e66-5532-8c64-acbfc1d4e18e</testCaseGuid>
+</TestCaseEntity>

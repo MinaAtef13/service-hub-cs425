@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-15 - Card that is not a sandbox card is refused. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-15 Card that is not a sandbox card is refused</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bc401102-8d72-53e8-bf4f-eec02647efee</testCaseGuid>
+</TestCaseEntity>

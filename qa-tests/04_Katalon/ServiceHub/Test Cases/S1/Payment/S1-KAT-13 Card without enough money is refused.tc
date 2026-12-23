@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-13 - Card without enough money is refused. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-13 Card without enough money is refused</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8dfa3610-24c2-5666-8385-407b63f90918</testCaseGuid>
+</TestCaseEntity>

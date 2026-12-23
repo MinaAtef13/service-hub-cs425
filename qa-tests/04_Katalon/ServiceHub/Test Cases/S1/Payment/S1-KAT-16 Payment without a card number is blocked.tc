@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-16 - Payment without a card number is blocked. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-16 Payment without a card number is blocked</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>230b5d26-203d-565f-a8b3-60b411b4b782</testCaseGuid>
+</TestCaseEntity>

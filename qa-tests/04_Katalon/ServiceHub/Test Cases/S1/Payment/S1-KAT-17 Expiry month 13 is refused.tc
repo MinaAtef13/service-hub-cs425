@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-17 - Expiry month 13 is refused. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-17 Expiry month 13 is refused</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>af3d82b7-54c9-546f-ae4e-4cd882c721e8</testCaseGuid>
+</TestCaseEntity>

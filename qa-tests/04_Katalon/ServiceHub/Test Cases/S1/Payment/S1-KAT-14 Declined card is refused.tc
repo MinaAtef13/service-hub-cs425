@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-14 - Declined card is refused. Owner: Moaz Moatasem. Module: Payment</description>
+   <name>S1-KAT-14 Declined card is refused</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a50fad99-abd5-5b47-9be2-f36939b24cb0</testCaseGuid>
+</TestCaseEntity>

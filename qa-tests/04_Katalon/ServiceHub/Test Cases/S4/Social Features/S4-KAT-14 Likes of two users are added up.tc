@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-14 - Likes of two users are added up. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-14 Likes of two users are added up</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1a26d87f-7d8c-595b-bef9-6ea4b04ad046</testCaseGuid>
+</TestCaseEntity>

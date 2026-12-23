@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-12 - Empty post is blocked. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-12 Empty post is blocked</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>dbd15fda-237f-5023-b24d-903300adc68d</testCaseGuid>
+</TestCaseEntity>

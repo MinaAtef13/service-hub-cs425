@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-18 - Second friend request to the same user is refused. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-18 Second friend request to the same user is refused</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>020228b6-b018-55dc-a9e2-8f6959b461a1</testCaseGuid>
+</TestCaseEntity>

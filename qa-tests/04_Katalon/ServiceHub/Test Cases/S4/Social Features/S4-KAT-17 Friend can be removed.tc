@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-17 - Friend can be removed. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-17 Friend can be removed</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>31afb57c-28db-580b-8329-ff61572298d0</testCaseGuid>
+</TestCaseEntity>

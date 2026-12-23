@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-11 - New post is the first post of the page. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-11 New post is the first post of the page</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>c0da0965-d512-51b4-af18-257b716c7bbf</testCaseGuid>
+</TestCaseEntity>

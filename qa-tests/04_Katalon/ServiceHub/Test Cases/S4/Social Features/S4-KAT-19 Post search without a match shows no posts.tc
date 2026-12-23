@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-19 - Post search without a match shows no posts. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-19 Post search without a match shows no posts</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>459abb82-a34d-58f3-ac6d-c3e7d1b73cbc</testCaseGuid>
+</TestCaseEntity>

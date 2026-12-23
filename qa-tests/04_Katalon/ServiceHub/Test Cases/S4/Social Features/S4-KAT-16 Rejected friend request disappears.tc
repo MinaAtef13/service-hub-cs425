@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-16 - Rejected friend request disappears. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-16 Rejected friend request disappears</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>dad971df-507c-57c7-b39e-079cf3051c12</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-13 - Post box stops at 2000 characters. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-13 Post box stops at 2000 characters</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1e1c4c94-2e75-53f7-8168-e3f04e4d50b6</testCaseGuid>
+</TestCaseEntity>

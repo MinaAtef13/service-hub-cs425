@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S4-KAT-15 - Post author deletes a comment of another user. Owner: Youssef Mohamed. Module: Social Features</description>
+   <name>S4-KAT-15 Post author deletes a comment of another user</name>
+   <tag>S4</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>f29d4fa1-1405-5124-bbf9-09e1677e4b9c</testCaseGuid>
+</TestCaseEntity>

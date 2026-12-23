@@ -18,7 +18,7 @@ export class User {
   @Prop({ default: '' }) bio!: string;
   /** Profile picture as a data URL (PNG or JPEG). */
   @Prop({ default: '' }) avatar!: string;
-  @Prop({ required: true, enum: ROLES, default: 'member', index: true }) role!: Role;
+  @Prop({ type: String, required: true, enum: ROLES, default: 'member', index: true }) role!: Role;
   @Prop({ required: true, enum: ACCOUNT_STATUSES, default: 'active' }) status!: string;
   /** Design that is applied after login; empty means the user did not choose one. */
   @Prop({ default: '' }) theme!: string;

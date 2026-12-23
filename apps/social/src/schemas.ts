@@ -46,7 +46,7 @@ export interface ContentChange { at: Date; by: string; action: string }
 @Schema({ collection: 'content', timestamps: true })
 export class Content {
   @Prop({ required: true, unique: true }) slug!: string;
-  @Prop({ required: true, enum: CONTENT_KINDS }) kind!: ContentKind;
+  @Prop({ type: String, required: true, enum: CONTENT_KINDS }) kind!: ContentKind;
   @Prop({ required: true, maxlength: 150 }) title!: string;
   @Prop({ required: true, maxlength: 300 }) summary!: string;
   @Prop({ required: true, maxlength: 10_000 }) body!: string;

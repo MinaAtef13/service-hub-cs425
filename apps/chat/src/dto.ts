@@ -8,6 +8,7 @@ import { IsEmail, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLe
 export class CreateChannelDto {
   @ValidateIf((dto: CreateChannelDto) => !dto.projectId)
   @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsNotEmpty({ message: 'name is required when no projectId is given' })
   @MaxLength(80)
   name?: string;

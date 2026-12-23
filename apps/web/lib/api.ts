@@ -66,17 +66,31 @@ export function errorText(error: unknown): string {
   }
 }
 
-/** Email inside a JWT (display only: the services verify the signature themselves). */
-export function emailFromToken(token: string): string {
+/** Content of a JWT (display only: the services verify the signature themselves). */
+function readToken(token: string): { email?: string; role?: string } {
   try {
     const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return (JSON.parse(atob(part)) as { email?: string }).email || '';
+    return JSON.parse(atob(part)) as { email?: string; role?: string };
   } catch {
-    return '';
+    return {};
   }
 }
+export const emailFromToken = (token: string): string => readToken(token).email || '';
 
-export const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+/** Decides only which links and pages are shown. Every service checks the role again. */
+export const roleFromToken = (token: string): string => readToken(token).role || '';
+export const isStaff = (role: string) => role === 'admin' || role === 'content_manager';
+
+/** One currency for the whole site. The services use the variable CURRENCY, which must have the same value. */
+const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'USD';
+const format = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRENCY, useGrouping: false });
+export const money = (cents: number) => format.format(cents / 100);
+
+/** Full address of a picture that a service delivers. */
+export const pictureUrl = (path: string) => `${GATEWAY_URL}${path}`;
+
+/** One page of a longer list, as every service returns it. */
+export type Page<T> = { items: T[]; total: number; page: number; pages: number };
 
 /** Reads a chosen file as a data URL, the form in which pictures are uploaded. */
 export function readAsDataUrl(file: File): Promise<string> {

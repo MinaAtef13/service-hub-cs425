@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GATEWAY_URL, clearToken, getToken, saveToken } from '../../lib/api';
 import Captcha, { CaptchaValue } from '../captcha';
+import { applyTheme } from '../theme-toggle';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('member@servicehub.dev');
@@ -37,6 +38,9 @@ export default function LoginPage() {
     setLoggedIn(true);
     setNeedsCaptcha(false);
     setMessage('Logged in. Your token is saved for every page.');
+    // The design that the user chose in the profile. Demo logins have no profile.
+    const profile = await fetch(`${GATEWAY_URL}/auth/profile`, { headers: { Authorization: `Bearer ${accessToken}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (profile?.theme) applyTheme(profile.theme);
   }
 
   return (

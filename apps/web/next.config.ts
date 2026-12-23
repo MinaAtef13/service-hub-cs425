@@ -8,6 +8,8 @@ const headers = [
 ];
 
 const nextConfig: NextConfig = {
+  // A second local copy uses its own folder, see qa-tests/start-servicehub.mjs.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   headers: async () => [{ source: '/:path*', headers }],
 };
 

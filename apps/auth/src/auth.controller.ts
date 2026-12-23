@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Headers, HttpCode, Patch, Post, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Headers, HttpCode, Param, Patch, Post, Query, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { ChangePasswordDto, DeleteAccountDto, ForgotDto, LoginDto, ResetDto, SignupDto, UpdateProfileDto } from './dto';
+import { ChangePasswordDto, DeleteAccountDto, ForgotDto, LoginDto, ManageUserDto, ResetDto, SignupDto, UpdateProfileDto, UserQuery } from './dto';
 
 @Controller()
 export class AuthController {
@@ -37,6 +37,31 @@ export class AuthController {
   @Post('delete-account') @HttpCode(200)
   async deleteAccount(@Body() dto: DeleteAccountDto, @Headers('authorization') authorization?: string) {
     return this.auth.deleteAccount((await this.user(authorization)).email, dto.password);
+  }
+
+  // ---------- administration ----------
+
+  @Get('admin/users')
+  async users(@Query() query: UserQuery, @Headers('authorization') authorization?: string) {
+    await this.admin(authorization);
+    return this.auth.listUsers(query);
+  }
+
+  @Get('admin/stats')
+  async stats(@Headers('authorization') authorization?: string) {
+    await this.admin(authorization);
+    return this.auth.userStats();
+  }
+
+  @Patch('admin/users/:id')
+  async manage(@Param('id') id: string, @Body() dto: ManageUserDto, @Headers('authorization') authorization?: string) {
+    return this.auth.manageUser((await this.admin(authorization)).email, id, dto, authorization);
+  }
+
+  private async admin(authorization?: string) {
+    const user = await this.user(authorization);
+    if (user.role !== 'admin') throw new ForbiddenException('Only administrators can do this');
+    return user;
   }
 
   private user(authorization?: string) {

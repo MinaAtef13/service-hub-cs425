@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description></description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Address of the website</description>
+      <initValue>'http://localhost:3004'</initValue>
+      <name>webUrl</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Address of the API gateway</description>
+      <initValue>'http://localhost:3000/api'</initValue>
+      <name>apiUrl</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>CAPTCHA answer that only the local test server accepts</description>
+      <initValue>'cs442-captcha-test'</initValue>
+      <name>captchaAnswer</name>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>

@@ -18,10 +18,11 @@ export class SocialService {
 
   // ---------- posts ----------
 
-  listPosts(q?: string) {
+  /** Reports are only for staff, and hidden posts are shown to nobody else. */
+  listPosts(q?: string, author?: string) {
     // Escaped, so the text is searched as it is and cannot inject a regular expression.
     const text = q?.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return this.posts.find(text ? { body: { $regex: text, $options: 'i' } } : {}).sort({ createdAt: -1 }).limit(50).lean().exec();
+    return this.posts.find({ hidden: { $ne: true }, ...(text ? { body: { $regex: text, $options: 'i' } } : {}), ...(author ? { authorId: author } : {}) }, { seedKey: 0 }).sort({ createdAt: -1 }).limit(50).lean().exec();
   }
 
   createPost(authorId: string, dto: CreatePostDto) {
@@ -34,6 +35,27 @@ export class SocialService {
     if (!post) throw new NotFoundException('Post not found');
     if (post.authorId !== userId) throw new ForbiddenException('Only the author can change this post');
     return post;
+  }
+
+  async reportPost(id: string, userId: string, reason: string) {
+    const post = await this.posts.findOne({ _id: id, hidden: { $ne: true } }, { authorId: 1 }).lean().exec();
+    if (!post) throw new NotFoundException('Post not found');
+    if (post.authorId === userId) throw new BadRequestException('You cannot report your own post');
+    const added = await this.posts.updateOne({ _id: id, 'reports.by': { $ne: userId } }, { $push: { reports: { by: userId, reason } } }, { timestamps: false }).exec();
+    if (!added.modifiedCount) throw new ConflictException('You already reported this post');
+    return { message: 'Thank you. Our team will look at it.' };
+  }
+
+  /** Posts that were reported or are hidden, for the moderation page. */
+  reportedPosts() {
+    return this.posts.find({ $or: [{ 'reports.0': { $exists: true } }, { hidden: true }] }, {}).select('+reports -image -comments -likes').sort({ createdAt: -1 }).limit(100).lean().exec();
+  }
+
+  /** The decision answers all reports of the post. */
+  async moderatePost(id: string, hidden: boolean) {
+    const post = await this.posts.findByIdAndUpdate(id, { hidden, reports: [] }, { new: true, timestamps: false }).lean().exec();
+    if (!post) throw new NotFoundException('Post not found');
+    return { _id: post._id, hidden: post.hidden };
   }
 
   async updatePost(id: string, userId: string, body: string) {

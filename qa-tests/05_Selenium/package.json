@@ -1,0 +1,25 @@
+{
+  "name": "servicehub-selenium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS442 final project: Selenium JavaScript tests for ServiceHub, one folder per student",
+  "scripts": {
+    "test": "node run-all.js",
+    "test:S1": "node run-all.js S1",
+    "test:S2": "node run-all.js S2",
+    "test:S3": "node run-all.js S3",
+    "test:S4": "node run-all.js S4",
+    "test:login": "node tests/S1/01-login.js",
+    "test:payment": "node tests/S1/02-payment.js",
+    "test:documents": "node tests/S2/01-documents.js",
+    "test:chat": "node tests/S2/02-chat.js",
+    "test:search": "node tests/S3/01-search.js",
+    "test:checkout": "node tests/S3/02-cart-checkout.js",
+    "test:profile": "node tests/S4/01-profile.js",
+    "test:community": "node tests/S4/02-community.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "selenium-webdriver": "^4.50.0"
+  }
+}

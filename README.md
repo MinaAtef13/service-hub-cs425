@@ -22,6 +22,10 @@ Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 4. `npm run dev` starts every app in `apps/*`. `npm run dev:core` starts only auth, gateway, tasks, notifications and web.
 5. Open http://localhost:3004 → **Login** (demo password `password`). The gateway lists all services at http://localhost:3000/api.
 
+6. Optional: `npm run build`, then `npm run seed`, adds the sample catalogue, users, orders and news. It is safe to run again.
+
+The shop, cart, payments (sandbox only), news, reviews and the administration are described in [docs/PLATFORM_API.md](docs/PLATFORM_API.md) and [docs/ServiceHub_Implementation_and_Testing_Report.md](docs/ServiceHub_Implementation_and_Testing_Report.md).
+
 `npm run build` builds everything; `npm test` checks, among other things, that every member's frontend area uses SSG, CSR, SSR and ISR.
 
 ## Production
@@ -32,5 +36,7 @@ Ports, contracts and conventions: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 | API Gateway | https://service-hub-cs425-one.vercel.app/api/health |
 | A service's health | https://service-hub-cs425-one.vercel.app/api/<service>/public/health |
 | Tasks (Render, WebSockets) | https://service-hub-cs425.onrender.com/tasks/public/health |
+
+**shop and social** need their own Vercel projects (`service-hub-shop`, `service-hub-social`, root directories `apps/shop` and `apps/social`), like polls and votes. Set `JWT_SECRET`, `NOTIFICATIONS_URL` and `SHOP_DATABASE_URL` or `SOCIAL_DATABASE_URL` there, and `SHOP_URL` and `SOCIAL_URL` in the main project. For sample data, also set `SEED_DEMO=true` there, and `SEED_DEMO=true` with a private `SEED_PASSWORD` in the main project.
 
 The frontend, gateway, auth and most services run in one Vercel project (`vercel.json`). polls, votes, timelogs and reports each have their own Vercel project (`https://service-hub-<service>.vercel.app`) because the free plan allows 12 functions per deployment; the gateway reaches them through `<NAME>_URL`. The tasks service runs on Render because of its WebSocket server. Every push to `main` redeploys what changed. Render's free plan sleeps after 15 idle minutes, so open the site a minute before a demo.

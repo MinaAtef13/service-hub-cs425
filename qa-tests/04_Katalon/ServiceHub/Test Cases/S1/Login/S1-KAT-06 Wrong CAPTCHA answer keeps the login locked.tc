@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-06 - Wrong CAPTCHA answer keeps the login locked. Owner: Moaz Moatasem. Module: Login</description>
+   <name>S1-KAT-06 Wrong CAPTCHA answer keeps the login locked</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>5c99c998-8688-5690-8825-be799e8dc0b3</testCaseGuid>
+</TestCaseEntity>

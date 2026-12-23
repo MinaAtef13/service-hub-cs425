@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-10 - Second user can log in after the first logs out. Owner: Moaz Moatasem. Module: Login</description>
+   <name>S1-KAT-10 Second user can log in after the first logs out</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3880ebbc-ec51-5fb7-8810-718dcd8d4bd9</testCaseGuid>
+</TestCaseEntity>

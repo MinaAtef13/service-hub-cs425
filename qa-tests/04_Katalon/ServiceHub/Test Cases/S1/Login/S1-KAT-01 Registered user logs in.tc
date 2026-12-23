@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-01 - Registered user logs in. Owner: Moaz Moatasem. Module: Login</description>
+   <name>S1-KAT-01 Registered user logs in</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>183a1a45-6a7e-5405-be44-e67b06079d5f</testCaseGuid>
+</TestCaseEntity>

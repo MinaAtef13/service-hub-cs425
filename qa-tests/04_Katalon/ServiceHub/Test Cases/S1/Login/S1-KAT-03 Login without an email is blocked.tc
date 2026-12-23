@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-03 - Login without an email is blocked. Owner: Moaz Moatasem. Module: Login</description>
+   <name>S1-KAT-03 Login without an email is blocked</name>
+   <tag>S1</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bb14c93b-7f81-59bb-9e36-2b8de3ffb61e</testCaseGuid>
+</TestCaseEntity>

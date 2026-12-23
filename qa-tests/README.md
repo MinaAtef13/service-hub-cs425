@@ -36,13 +36,22 @@ Later starts do not need `--build`. A plain `npm run build` is not enough: the w
 | Katalon | open `qa-tests/04_Katalon/ServiceHub` in Katalon Studio and run the suite "All students" |
 | JMeter | `jmeter -n -t qa-tests/07_Bonus/JMeter/servicehub-load.jmx -l results.csv` |
 
-## Known failures
+## Marketplace tests
 
-These cases fail because of open defects in the application:
+They need the sample data, which uses its own databases (`servicehub_demo_...`):
 
-| Case | Defect |
+```
+node qa-tests/start-servicehub.mjs --build --demo
+```
+
+| Tests | Command |
 |---|---|
-| S2-SEL-10 | Documents page shows the raw server answer when two people save |
-| S2-EPB-03, S4-EPB-03, S2-API-20 | A title or name of only spaces gives 500 instead of 400 |
-| S4-EPB-07 | A phone number with only 4 digits is accepted |
-| SEC-20 | The Back button shows the private cart after logging out |
+| 60 API cases (`PLT-API-nn`) | `npm run test:platform` in the Jest folder |
+| 12 browser journeys (`PLT-SEL-nn`) | `node qa-tests/08_Platform/platform-browser.js`, after `npm ci` in `05_Selenium` |
+
+Start the 320 module cases **without** `--demo`: they expect the first 8 products.
+
+## Defects
+
+The CS442 test run of 2026-12-23 on `qa/missing-features` found six defects. All of them are fixed on `main`, so these cases pass there now:
+S2-SEL-10, S2-EPB-03, S4-EPB-03, S2-API-20, S4-EPB-07 and SEC-20. The lists in `features/` show the results of that first run.

@@ -10,6 +10,7 @@
     "test:S3": "jest tests/S3 --runInBand",
     "test:S4": "jest tests/S4 --runInBand",
     "postman": "newman run ../Postman_Collections/ServiceHub.postman_collection.json -e ../Postman_Collections/ServiceHub.local.postman_environment.json",
+    "test:platform": "jest --rootDir ../../08_Platform --runInBand",
     "test:security": "jest --rootDir ../../07_Bonus/Security_Testing --runInBand"
   },
   "engines": {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-12 - Subtotal adds up two products. Owner: Ahmed Tamer. Module: Cart and Checkout</description>
+   <name>S3-KAT-12 Subtotal adds up two products</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>ce0a66f5-ded2-512a-958e-2cd98f6059fa</testCaseGuid>
+</TestCaseEntity>

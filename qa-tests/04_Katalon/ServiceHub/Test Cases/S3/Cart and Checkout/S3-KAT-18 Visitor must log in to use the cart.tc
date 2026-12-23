@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-18 - Visitor must log in to use the cart. Owner: Ahmed Tamer. Module: Cart and Checkout</description>
+   <name>S3-KAT-18 Visitor must log in to use the cart</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>45dada12-89c9-53d6-bc82-456d2dfbdb48</testCaseGuid>
+</TestCaseEntity>

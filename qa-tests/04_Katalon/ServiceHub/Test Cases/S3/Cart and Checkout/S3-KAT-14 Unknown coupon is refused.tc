@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-14 - Unknown coupon is refused. Owner: Ahmed Tamer. Module: Cart and Checkout</description>
+   <name>S3-KAT-14 Unknown coupon is refused</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>cb8ba7ec-6896-5236-b0e9-443d9a71053d</testCaseGuid>
+</TestCaseEntity>

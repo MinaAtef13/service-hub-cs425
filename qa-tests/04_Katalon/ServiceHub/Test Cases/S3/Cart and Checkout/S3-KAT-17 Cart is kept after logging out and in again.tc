@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-17 - Cart is kept after logging out and in again. Owner: Ahmed Tamer. Module: Cart and Checkout</description>
+   <name>S3-KAT-17 Cart is kept after logging out and in again</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>c3cf01e5-4cfb-5647-b26a-9a58fac482fe</testCaseGuid>
+</TestCaseEntity>

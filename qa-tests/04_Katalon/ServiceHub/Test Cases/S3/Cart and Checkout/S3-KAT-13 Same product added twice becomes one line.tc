@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-13 - Same product added twice becomes one line. Owner: Ahmed Tamer. Module: Cart and Checkout</description>
+   <name>S3-KAT-13 Same product added twice becomes one line</name>
+   <tag>S3</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>35a5241b-c729-541e-870b-a21e12a65bc8</testCaseGuid>
+</TestCaseEntity>

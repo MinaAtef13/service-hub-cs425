@@ -10,6 +10,7 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "dev": "node scripts/dev.mjs",
+    "seed": "node scripts/seed-demo.mjs",
     "dev:core": "node scripts/dev.mjs auth gateway tasks notifications web"
   },
   "devDependencies": {
